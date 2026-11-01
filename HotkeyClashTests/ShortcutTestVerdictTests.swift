@@ -1,6 +1,6 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the live-test verdict. The point of this feature is that it watched
 /// the key rather than guessing at it, so the cases that matter most are the ones
@@ -9,7 +9,6 @@ import Testing
 @Suite("Shortcut test verdict")
 @MainActor
 struct ShortcutTestVerdictTests {
-
     // MARK: - Helpers
 
     /// Cmd+Space throughout, which is the combo everyone actually fights over.
@@ -96,7 +95,7 @@ struct ShortcutTestVerdictTests {
             bindings: [skhd(), betterTouchTool()]
         )
 
-        guard case .swallowedByTap(let candidates) = verdict else {
+        guard case let .swallowedByTap(candidates) = verdict else {
             Issue.record("Expected an event tap verdict, got \(verdict)")
             return
         }
@@ -224,13 +223,17 @@ struct ShortcutTestVerdictTests {
 
     @Test("A different key arriving means something rewrote it first")
     func rewrittenKeyIsReportedAsARemap() {
-        let karabiner = binding(owner: "Karabiner-Elements", bundleID: "org.pqrs.Karabiner-Elements", source: .configFile)
+        let karabiner = binding(
+            owner: "Karabiner-Elements",
+            bundleID: "org.pqrs.Karabiner-Elements",
+            source: .configFile
+        )
         let verdict = evaluate(
             result(keyCode: 0x0C, outcome: .survivedTapLayer), // Cmd+Q instead of Cmd+Space
             bindings: [karabiner, alfred()]
         )
 
-        guard case .rewritten(_, _, let driverName) = verdict else {
+        guard case let .rewritten(_, _, driverName) = verdict else {
             Issue.record("Expected a rewritten verdict, got \(verdict)")
             return
         }
@@ -245,7 +248,7 @@ struct ShortcutTestVerdictTests {
             bindings: [alfred()]
         )
 
-        guard case .rewritten(_, _, let driverName) = verdict else {
+        guard case let .rewritten(_, _, driverName) = verdict else {
             Issue.record("Expected a rewritten verdict, got \(verdict)")
             return
         }
@@ -299,7 +302,11 @@ struct ShortcutTestVerdictTests {
 
     @Test("A three way tap tie lists every candidate")
     func threeWayCandidateCopy() {
-        let km = binding(owner: "Keyboard Maestro", bundleID: "com.stairways.keyboardmaestro.engine", source: .configFile)
+        let km = binding(
+            owner: "Keyboard Maestro",
+            bundleID: "com.stairways.keyboardmaestro.engine",
+            source: .configFile
+        )
         let verdict = evaluate(
             result(outcome: .swallowedByEventTap),
             bindings: [skhd(), betterTouchTool(), km]

@@ -16,7 +16,6 @@ import AppKit
 /// thing stays a value in, value out helper like `ConflictReport`, and can be
 /// tested without a live defaults store.
 nonisolated struct OwnShortcutScanner {
-
     /// - Parameters:
     ///   - keyCode: virtual keycode of the registered shortcut.
     ///   - carbonModifiers: its modifiers in Carbon's masks, as stored in settings.
@@ -29,7 +28,7 @@ nonisolated struct OwnShortcutScanner {
                 ownerBundleID: Bundle.main.bundleIdentifier,
                 action: "显示 HotkeyClash 面板",
                 source: .globalHotkey
-            )
+            ),
         ]
     }
 }

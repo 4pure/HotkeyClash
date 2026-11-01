@@ -1,6 +1,6 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Globe (fn) menu shortcuts, which the app used to flatten into bare keys.
 ///
@@ -9,7 +9,6 @@ import Testing
 /// 0x08 "no Command" flag plus the undocumented 0x10 Globe flag.
 @Suite("Globe shortcuts", .bug("https://github.com/Wunderlandmedia/HotkeyClash/issues/5"))
 struct GlobeShortcutTests {
-
     private func binding(
         keyCode: UInt16,
         modifiers: NSEvent.ModifierFlags,
@@ -63,7 +62,7 @@ struct GlobeShortcutTests {
         // app reported a conflict that no keypress could ever produce.
         let conflicts = ConflictDetector.detect(bindings: [
             binding(keyCode: 0x0E, modifiers: [.function], owner: "TextEdit"),
-            binding(keyCode: 0x0E, modifiers: [], owner: "Some App")
+            binding(keyCode: 0x0E, modifiers: [], owner: "Some App"),
         ])
         #expect(conflicts.isEmpty)
     }
@@ -72,7 +71,7 @@ struct GlobeShortcutTests {
     func globeShortcutsStillClash() {
         let conflicts = ConflictDetector.detect(bindings: [
             binding(keyCode: 0x0E, modifiers: [.function], owner: "TextEdit"),
-            binding(keyCode: 0x0E, modifiers: [.function], owner: "Notes")
+            binding(keyCode: 0x0E, modifiers: [.function], owner: "Notes"),
         ])
         #expect(conflicts.count == 1)
     }

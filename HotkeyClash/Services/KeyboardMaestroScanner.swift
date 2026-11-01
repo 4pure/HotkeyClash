@@ -3,7 +3,7 @@ import Carbon
 import Foundation
 import os
 
-// nonisolated so the off-main parsing helper can log too; Logger is Sendable.
+/// nonisolated so the off-main parsing helper can log too; Logger is Sendable.
 private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", category: "KeyboardMaestroScanner")
 
 /// Reads Keyboard Maestro's macro library and extracts every enabled hot key trigger.
@@ -16,7 +16,6 @@ private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", catego
 /// writing it while KM runs is explicitly unsupported by its developer.
 @MainActor
 final class KeyboardMaestroScanner {
-
     private static let configPath =
         "~/Library/Application Support/Keyboard Maestro/Keyboard Maestro Macros.plist"
 
@@ -33,7 +32,8 @@ final class KeyboardMaestroScanner {
         }
 
         if let attrs = try? FileManager.default.attributesOfItem(atPath: path),
-           let size = attrs[.size] as? Int, size > Self.maxConfigBytes {
+           let size = attrs[.size] as? Int, size > Self.maxConfigBytes
+        {
             logger.warning("Keyboard Maestro library exceeds size limit (\(size) bytes), skipping")
             return []
         }
@@ -71,7 +71,8 @@ final class KeyboardMaestroScanner {
     nonisolated static func parse(_ plist: Any) -> [HotkeyBinding] {
         let groups: [[String: Any]]
         if let dict = plist as? [String: Any],
-           let macroGroups = dict["MacroGroups"] as? [[String: Any]] {
+           let macroGroups = dict["MacroGroups"] as? [[String: Any]]
+        {
             groups = macroGroups
         } else if let array = plist as? [[String: Any]] {
             groups = array
@@ -97,11 +98,10 @@ final class KeyboardMaestroScanner {
                           keyCode >= 0, keyCode <= Int(UInt16.max) else { continue }
 
                     let carbonMask = trigger["Modifiers"] as? Int ?? 0
-                    let action: String
-                    if let groupName, !groupName.isEmpty {
-                        action = "\(groupName) > \(macroName)"
+                    let action: String = if let groupName, !groupName.isEmpty {
+                        "\(groupName) > \(macroName)"
                     } else {
-                        action = macroName
+                        macroName
                     }
 
                     bindings.append(HotkeyBinding(
@@ -123,10 +123,18 @@ final class KeyboardMaestroScanner {
     /// The inverse of `ShortcutFormatter.carbonModifiers(from:)`.
     nonisolated static func modifierFlags(fromCarbonMask mask: Int) -> NSEvent.ModifierFlags {
         var flags: NSEvent.ModifierFlags = []
-        if mask & cmdKey != 0 { flags.insert(.command) }
-        if mask & shiftKey != 0 { flags.insert(.shift) }
-        if mask & optionKey != 0 { flags.insert(.option) }
-        if mask & controlKey != 0 { flags.insert(.control) }
+        if mask & cmdKey != 0 {
+            flags.insert(.command)
+        }
+        if mask & shiftKey != 0 {
+            flags.insert(.shift)
+        }
+        if mask & optionKey != 0 {
+            flags.insert(.option)
+        }
+        if mask & controlKey != 0 {
+            flags.insert(.control)
+        }
         return flags
     }
 }

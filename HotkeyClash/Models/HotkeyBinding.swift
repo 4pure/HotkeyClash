@@ -32,7 +32,7 @@ nonisolated struct HotkeyBinding: Identifiable, Hashable {
         action: String,
         source: BindingSource
     ) {
-        self.id = UUID()
+        id = UUID()
         self.keyCode = keyCode
         self.modifiers = modifiers
         self.ownerName = ownerName
@@ -61,8 +61,8 @@ nonisolated struct HotkeyBinding: Identifiable, Hashable {
 
     static func == (lhs: HotkeyBinding, rhs: HotkeyBinding) -> Bool {
         lhs.keyCode == rhs.keyCode &&
-        lhs.normalizedModifiers == rhs.normalizedModifiers &&
-        lhs.ownerName == rhs.ownerName &&
-        lhs.action == rhs.action
+            lhs.normalizedModifiers == rhs.normalizedModifiers &&
+            lhs.ownerName == rhs.ownerName &&
+            lhs.action == rhs.action
     }
 }

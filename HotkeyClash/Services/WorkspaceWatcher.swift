@@ -19,7 +19,6 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "Workspa
 /// stale on screen is a far smaller sin than that.
 @MainActor
 final class WorkspaceWatcher {
-
     /// How long the app churn has to settle before we scan. Long enough to absorb
     /// a login stampede, short enough that quitting one app feels answered.
     private static let debounce = Duration.seconds(4)
@@ -52,7 +51,8 @@ final class WorkspaceWatcher {
 
         let center = NSWorkspace.shared.notificationCenter
         for name in [NSWorkspace.didLaunchApplicationNotification,
-                     NSWorkspace.didTerminateApplicationNotification] {
+                     NSWorkspace.didTerminateApplicationNotification]
+        {
             let observer = center.addObserver(
                 forName: name,
                 object: nil,
@@ -86,7 +86,8 @@ final class WorkspaceWatcher {
         // Our own launch is not news, and reacting to it would race the scan that
         // scanOnLaunch already kicked off.
         if let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
-           app.bundleIdentifier == Bundle.main.bundleIdentifier {
+           app.bundleIdentifier == Bundle.main.bundleIdentifier
+        {
             return
         }
 

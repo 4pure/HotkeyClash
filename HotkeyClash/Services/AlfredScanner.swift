@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import os
 
-// nonisolated so the off-main workflow readers can log too; Logger is Sendable.
+/// nonisolated so the off-main workflow readers can log too; Logger is Sendable.
 private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", category: "AlfredScanner")
 
 /// Reads Alfred's workflows and extracts every assigned hot key trigger.
@@ -30,7 +30,6 @@ private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", catego
 /// there.
 @MainActor
 final class AlfredScanner {
-
     private static let supportDirectory = "~/Library/Application Support/Alfred"
 
     /// A single workflow's info.plist should never be large; anything past this
@@ -65,7 +64,8 @@ final class AlfredScanner {
         let prefsPath = (support as NSString).appendingPathComponent("prefs.json")
         if let data = fm.contents(atPath: prefsPath),
            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-           let current = json["current"] as? String, !current.isEmpty {
+           let current = json["current"] as? String, !current.isEmpty
+        {
             let base = NSString(string: current).expandingTildeInPath
             candidates.append((base as NSString).appendingPathComponent("Alfred.alfredpreferences/workflows"))
         }
@@ -102,13 +102,15 @@ final class AlfredScanner {
             guard fm.fileExists(atPath: plistPath) else { continue }
 
             if let attrs = try? fm.attributesOfItem(atPath: plistPath),
-               let size = attrs[.size] as? Int, size > maxWorkflowBytes {
+               let size = attrs[.size] as? Int, size > maxWorkflowBytes
+            {
                 logger.warning("Alfred workflow plist exceeds size limit (\(size) bytes), skipping")
                 continue
             }
 
             guard let data = fm.contents(atPath: plistPath),
-                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) else {
+                  let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
+            else {
                 continue
             }
 
@@ -127,8 +129,7 @@ final class AlfredScanner {
     /// `hotkey` is already a macOS virtual keycode and `hotmod` is the raw Cocoa
     /// modifier value, so both map straight through.
     nonisolated static func bindings(fromWorkflow plist: Any) -> [HotkeyBinding] {
-        guard let workflow = plist as? [String: Any] else { return [] }
-        guard workflow["disabled"] as? Bool != true else { return [] }
+        guard let workflow = plist as? [String: Any], workflow["disabled"] as? Bool != true else { return [] }
 
         let name = nonEmpty(workflow["name"] as? String)
             ?? nonEmpty(workflow["bundleid"] as? String)
@@ -143,9 +144,8 @@ final class AlfredScanner {
 
             // An unassigned trigger leaves hotstring empty (and hotkey/hotmod 0),
             // so the non-empty hotstring is what tells us a shortcut is really set.
-            guard nonEmpty(config["hotstring"] as? String) != nil else { continue }
-
-            guard let rawKey = config["hotkey"] as? Int,
+            guard nonEmpty(config["hotstring"] as? String) != nil,
+                  let rawKey = config["hotkey"] as? Int,
                   rawKey >= 0, rawKey <= Int(UInt16.max) else { continue }
             let hotmod = config["hotmod"] as? Int ?? 0
 

@@ -1,13 +1,12 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the severity scope filter in the results header. The classification
 /// itself is covered in ConflictClassificationTests; here we lock down which
 /// classifications each scope lets through.
 @Suite("Conflict scope filter")
 struct ConflictScopeTests {
-
     // MARK: - Helpers
 
     private func binding(

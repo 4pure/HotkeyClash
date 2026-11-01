@@ -45,7 +45,9 @@ final class StatusBarController {
 
     /// Whether the panel is on screen. The auto rescan asks before scanning, so it
     /// never rebuilds the list while someone is reading it.
-    var isPanelVisible: Bool { panel?.isVisible ?? false }
+    var isPanelVisible: Bool {
+        panel?.isVisible ?? false
+    }
 
     func showPopover() {
         previousApp = NSWorkspace.shared.frontmostApplication
@@ -71,7 +73,11 @@ final class StatusBarController {
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: ","))
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "退出 HotkeyClash", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(
+            title: "退出 HotkeyClash",
+            action: #selector(NSApplication.terminate(_:)),
+            keyEquivalent: "q"
+        ))
 
         for item in menu.items {
             item.target = self
@@ -120,7 +126,7 @@ final class StatusBarController {
                 let text = count > 9 ? "+" : "\(count)"
                 let attrs: [NSAttributedString.Key: Any] = [
                     .font: NSFont.systemFont(ofSize: 7, weight: .bold),
-                    .foregroundColor: NSColor.white
+                    .foregroundColor: NSColor.white,
                 ]
                 let textSize = (text as NSString).size(withAttributes: attrs)
                 let textPoint = NSPoint(
@@ -200,7 +206,10 @@ final class StatusBarController {
         // pin turns off: a pinned panel is one the user wants to keep reading while
         // they work in the app that owns the clashing shortcut.
         if !SettingsManager.shared.keepPanelOpen {
-            eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            eventMonitor = NSEvent.addGlobalMonitorForEvents(matching: [
+                .leftMouseDown,
+                .rightMouseDown,
+            ]) { [weak self] _ in
                 self?.hidePopover()
             }
         }
@@ -283,7 +292,8 @@ final class FloatingPanel: NSPanel {
     /// trusting it.
     func restorePosition() {
         guard let origin = SettingsManager.shared.panelOrigin,
-              Self.isUsable(origin: origin, size: frame.size) else {
+              Self.isUsable(origin: origin, size: frame.size)
+        else {
             centerOnScreen()
             return
         }
@@ -406,7 +416,9 @@ final class FloatingPanel: NSPanel {
         dismissTask = nil
     }
 
-    override var canBecomeKey: Bool { true }
+    override var canBecomeKey: Bool {
+        true
+    }
 }
 
 extension FloatingPanel: NSWindowDelegate {

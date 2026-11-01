@@ -1,5 +1,5 @@
-import SwiftUI
 import os
+import SwiftUI
 
 struct AboutSettingsTab: View {
     var body: some View {
@@ -14,9 +14,11 @@ struct AboutSettingsTab: View {
                     Text("HotkeyClash")
                         .font(.title2.bold())
 
-                    Text("版本 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text(
+                        "版本 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")"
+                    )
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
 
                     Text("找出键盘快捷键互相冲突的地方。")
                         .font(.subheadline)

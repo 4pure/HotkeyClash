@@ -31,7 +31,7 @@ final class SettingsManager {
     }
 
     static let defaultShortcutKeyCode: UInt32 = 0x04 // H
-    static let defaultShortcutModifiers: UInt32 = UInt32(cmdKey | shiftKey)
+    static let defaultShortcutModifiers: UInt32 = .init(cmdKey | shiftKey)
 
     private init() {
         defaults.register(defaults: [
@@ -44,7 +44,7 @@ final class SettingsManager {
             Keys.scanConfigFiles: true,
             Keys.scanSystemShortcuts: true,
             Keys.includeBackgroundApps: true,
-            Keys.autoRescanOnAppChange: true
+            Keys.autoRescanOnAppChange: true,
         ])
 
         launchAtLogin = defaults.bool(forKey: Keys.launchAtLogin)

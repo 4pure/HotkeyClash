@@ -7,21 +7,20 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "Shortcu
 @MainActor
 @Observable
 final class ShortcutScanner {
-
     enum ScanState {
         case idle
         case scanning(progress: String)
         case completed
         case error(String)
 
-        // Manual Equatable since associated values prevent auto-synthesis,
-        // and nonisolated is required under SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor.
+        /// Manual Equatable since associated values prevent auto-synthesis,
+        /// and nonisolated is required under SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor.
         nonisolated static func == (lhs: ScanState, rhs: ScanState) -> Bool {
             switch (lhs, rhs) {
             case (.idle, .idle): true
             case (.completed, .completed): true
-            case (.scanning(let a), .scanning(let b)): a == b
-            case (.error(let a), .error(let b)): a == b
+            case let (.scanning(a), .scanning(b)): a == b
+            case let (.error(a), .error(b)): a == b
             default: false
             }
         }
@@ -55,10 +54,14 @@ final class ShortcutScanner {
 
     /// Number of always-on clashes (involve a global hotkey). The actionable count,
     /// used for the summary verdict and the menu bar badge.
-    var realConflictCount: Int { conflicts.lazy.filter { $0.category == .realConflict }.count }
+    var realConflictCount: Int {
+        conflicts.lazy.filter { $0.category == .realConflict }.count
+    }
 
     /// Number of focus-dependent app menu overlaps (no global source involved).
-    var appOverlapCount: Int { conflicts.count - realConflictCount }
+    var appOverlapCount: Int {
+        conflicts.count - realConflictCount
+    }
 
     /// The single display list. Real conflicts pin to the top (definite first, then
     /// most clashes); app overlaps follow, ranked by how distinctive they are: a combo
@@ -71,10 +74,14 @@ final class ShortcutScanner {
             }
             switch lhs.category {
             case .realConflict:
-                if lhs.severity != rhs.severity { return lhs.severity > rhs.severity }
+                if lhs.severity != rhs.severity {
+                    return lhs.severity > rhs.severity
+                }
                 return lhs.bindings.count > rhs.bindings.count
             case .appOverlap:
-                if lhs.appCount != rhs.appCount { return lhs.appCount < rhs.appCount }
+                if lhs.appCount != rhs.appCount {
+                    return lhs.appCount < rhs.appCount
+                }
                 return lhs.displayString < rhs.displayString
             }
         }
@@ -167,6 +174,9 @@ final class ShortcutScanner {
         lastScanDate = finished
 
         state = .completed
-        logger.info("Scan complete: \(self.allBindings.count) bindings, \(self.conflicts.count) conflicts in \(String(format: "%.1f", self.scanDuration))s")
+        logger
+            .info(
+                "Scan complete: \(allBindings.count) bindings, \(conflicts.count) conflicts in \(String(format: "%.1f", scanDuration))s"
+            )
     }
 }

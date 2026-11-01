@@ -52,7 +52,7 @@ struct ConflictSearchField: View {
         .onChange(of: query) {
             // If the parent wipes the query out from under us (e.g. on a rescan),
             // mirror that back into the field so they never drift apart.
-            if query.isEmpty && !text.isEmpty {
+            if query.isEmpty, !text.isEmpty {
                 text = ""
             }
         }

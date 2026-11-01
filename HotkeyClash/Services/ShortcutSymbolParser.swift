@@ -3,7 +3,6 @@ import AppKit
 /// Parses the Unicode shortcut strings many apps store in preferences
 /// (e.g. AltTab's `"⌥Space"`, `"⌘⇧T"`). Pure and testable.
 nonisolated enum ShortcutSymbolParser {
-
     struct Parsed: Equatable {
         let keyCode: UInt16
         let modifiers: NSEvent.ModifierFlags
@@ -67,7 +66,7 @@ nonisolated enum ShortcutSymbolParser {
             break
         }
 
-        if lower.hasPrefix("f"), let n = Int(lower.dropFirst()), (1...19).contains(n) {
+        if lower.hasPrefix("f"), let n = Int(lower.dropFirst()), (1 ... 19).contains(n) {
             return functionKeyCode(n)
         }
 

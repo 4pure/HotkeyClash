@@ -79,8 +79,12 @@ struct AccessibilityStep: View {
             while !Task.isCancelled {
                 try? await Task.sleep(for: .seconds(1))
                 let current = AccessibilityService.checkPermission()
-                if current != granted { granted = current }
-                if current { break }
+                if current != granted {
+                    granted = current
+                }
+                if current {
+                    break
+                }
             }
         }
     }

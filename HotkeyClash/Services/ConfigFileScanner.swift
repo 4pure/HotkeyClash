@@ -6,7 +6,6 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "ConfigF
 
 @MainActor
 final class ConfigFileScanner {
-
     /// Upper bound on a config file we are willing to read into memory.
     private static let maxConfigBytes = 10 * 1024 * 1024
 
@@ -25,10 +24,10 @@ final class ConfigFileScanner {
         var bindings: [HotkeyBinding] = []
         bindings.append(contentsOf: scanKarabiner())
         bindings.append(contentsOf: scanSkhd())
-        bindings.append(contentsOf: await keyboardMaestro.scan())
-        bindings.append(contentsOf: await betterTouchTool.scan())
-        bindings.append(contentsOf: await hammerspoon.scan())
-        bindings.append(contentsOf: await alfred.scan())
+        await bindings.append(contentsOf: keyboardMaestro.scan())
+        await bindings.append(contentsOf: betterTouchTool.scan())
+        await bindings.append(contentsOf: hammerspoon.scan())
+        await bindings.append(contentsOf: alfred.scan())
         // Chinese-environment extras: Option(“Alt”)+Space often lives here.
         bindings.append(contentsOf: altTab.scan())
         bindings.append(contentsOf: inputMethods.scan())
@@ -47,7 +46,8 @@ final class ConfigFileScanner {
         // Guard against unbounded reads (corrupted file, symlink to a device, an
         // adversarially large shared config, etc.) before loading into memory.
         if let attrs = try? FileManager.default.attributesOfItem(atPath: path),
-           let size = attrs[.size] as? Int, size > Self.maxConfigBytes {
+           let size = attrs[.size] as? Int, size > Self.maxConfigBytes
+        {
             logger.warning("Karabiner config exceeds size limit (\(size) bytes), skipping")
             return []
         }
@@ -58,17 +58,18 @@ final class ConfigFileScanner {
         }
 
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-              let profiles = json["profiles"] as? [[String: Any]] else {
+              let profiles = json["profiles"] as? [[String: Any]]
+        else {
             logger.warning("Could not parse Karabiner config JSON")
             return []
         }
 
         // Find active profile, or use the first one
         let profile = profiles.first(where: { $0["selected"] as? Bool == true }) ?? profiles.first
-        guard let profile else { return [] }
-
-        guard let complexMods = profile["complex_modifications"] as? [String: Any],
-              let rules = complexMods["rules"] as? [[String: Any]] else {
+        guard let profile,
+              let complexMods = profile["complex_modifications"] as? [String: Any],
+              let rules = complexMods["rules"] as? [[String: Any]]
+        else {
             return []
         }
 
@@ -79,18 +80,17 @@ final class ConfigFileScanner {
             guard let manipulators = rule["manipulators"] as? [[String: Any]] else { continue }
 
             for manipulator in manipulators {
-                guard let from = manipulator["from"] as? [String: Any] else { continue }
-
-                guard let keyCodeName = from["key_code"] as? String,
+                guard let from = manipulator["from"] as? [String: Any],
+                      let keyCodeName = from["key_code"] as? String,
                       let keyCode = karabinerKeyMap[keyCodeName] else { continue }
 
                 var modifiers: NSEvent.ModifierFlags = []
 
-                if let modsDict = from["modifiers"] as? [String: Any] {
-                    if let mandatory = modsDict["mandatory"] as? [String] {
-                        for mod in mandatory {
-                            modifiers.formUnion(karabinerModifier(mod))
-                        }
+                if let modsDict = from["modifiers"] as? [String: Any],
+                   let mandatory = modsDict["mandatory"] as? [String]
+                {
+                    for mod in mandatory {
+                        modifiers.formUnion(karabinerModifier(mod))
                     }
                 }
 
@@ -112,11 +112,11 @@ final class ConfigFileScanner {
 
     private func karabinerModifier(_ name: String) -> NSEvent.ModifierFlags {
         switch name {
-        case "command", "left_command", "right_command": return .command
-        case "shift", "left_shift", "right_shift": return .shift
-        case "option", "left_option", "right_option": return .option
-        case "control", "left_control", "right_control": return .control
-        default: return []
+        case "command", "left_command", "right_command": .command
+        case "shift", "left_shift", "right_shift": .shift
+        case "option", "left_option", "right_option": .option
+        case "control", "left_control", "right_control": .control
+        default: []
         }
     }
 
@@ -130,7 +130,8 @@ final class ConfigFileScanner {
         }
 
         if let attrs = try? FileManager.default.attributesOfItem(atPath: path),
-           let size = attrs[.size] as? Int, size > Self.maxConfigBytes {
+           let size = attrs[.size] as? Int, size > Self.maxConfigBytes
+        {
             logger.warning("skhd config exceeds size limit (\(size) bytes), skipping")
             return []
         }
@@ -144,18 +145,20 @@ final class ConfigFileScanner {
 
         for line in contents.components(separatedBy: "\n") {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
-            if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
+            if trimmed.isEmpty || trimmed.hasPrefix("#") {
+                continue
+            }
 
             // Format: modifier - key : command
             // or:     modifier + modifier - key : command
             guard let colonIndex = trimmed.firstIndex(of: ":") else { continue }
 
-            let hotkeyPart = String(trimmed[trimmed.startIndex..<colonIndex]).trimmingCharacters(in: .whitespaces)
+            let hotkeyPart = String(trimmed[trimmed.startIndex ..< colonIndex]).trimmingCharacters(in: .whitespaces)
             let commandPart = String(trimmed[trimmed.index(after: colonIndex)...]).trimmingCharacters(in: .whitespaces)
 
             // Split hotkey into modifiers and key by the last " - "
             guard let dashRange = hotkeyPart.range(of: " - ", options: .backwards) else { continue }
-            let modifiersPart = String(hotkeyPart[hotkeyPart.startIndex..<dashRange.lowerBound])
+            let modifiersPart = String(hotkeyPart[hotkeyPart.startIndex ..< dashRange.lowerBound])
             let keyPart = String(hotkeyPart[dashRange.upperBound...]).trimmingCharacters(in: .whitespaces)
 
             guard let keyCode = skhdKeyMap[keyPart.lowercased()] else {

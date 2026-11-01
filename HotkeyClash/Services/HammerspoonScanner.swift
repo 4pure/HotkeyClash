@@ -2,7 +2,7 @@ import AppKit
 import Foundation
 import os
 
-// nonisolated so the off-main parser can log too; Logger is Sendable.
+/// nonisolated so the off-main parser can log too; Logger is Sendable.
 private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", category: "HammerspoonScanner")
 
 /// Reads Hammerspoon's `init.lua` and extracts the hot keys it registers.
@@ -21,7 +21,6 @@ private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", catego
 /// across a user's whole config tree is a different, much larger job.
 @MainActor
 final class HammerspoonScanner {
-
     private static let configPath = "~/.hammerspoon/init.lua"
 
     /// A hand-written Lua config that grows past this is almost certainly not a
@@ -36,7 +35,8 @@ final class HammerspoonScanner {
         }
 
         if let attrs = try? FileManager.default.attributesOfItem(atPath: path),
-           let size = attrs[.size] as? Int, size > Self.maxConfigBytes {
+           let size = attrs[.size] as? Int, size > Self.maxConfigBytes
+        {
             logger.warning("Hammerspoon config exceeds size limit (\(size) bytes), skipping")
             return []
         }
@@ -79,7 +79,8 @@ final class HammerspoonScanner {
             // Make sure this is the call, not a longer identifier, and find its
             // opening paren (Lua tolerates whitespace before it).
             guard let openParen = firstOpenParen(cleaned, after: i + needle.count),
-                  let (args, closeParen) = readArguments(cleaned, openParenIndex: openParen) else {
+                  let (args, closeParen) = readArguments(cleaned, openParenIndex: openParen)
+            else {
                 i += needle.count
                 continue
             }
@@ -98,7 +99,8 @@ final class HammerspoonScanner {
     private nonisolated static func binding(fromArguments args: [String]) -> HotkeyBinding? {
         guard args.count >= 2,
               let modifiers = modifiers(fromModsArgument: args[0].trimmed),
-              let keyCode = keyCode(fromKeyArgument: args[1].trimmed) else {
+              let keyCode = keyCode(fromKeyArgument: args[1].trimmed)
+        else {
             return nil
         }
 
@@ -130,7 +132,7 @@ final class HammerspoonScanner {
     /// counts as unresolvable too, since we'd otherwise silently drop the part we
     /// can't see.
     nonisolated static func modifiers(fromModsArgument raw: String) -> NSEvent.ModifierFlags? {
-        if raw.hasPrefix("{") && raw.hasSuffix("}") {
+        if raw.hasPrefix("{"), raw.hasSuffix("}") {
             let inner = Array(raw.dropFirst().dropLast())
             var flags: NSEvent.ModifierFlags = []
             var residual = ""
@@ -142,7 +144,9 @@ final class HammerspoonScanner {
                     flags.formUnion(modifierFlags(fromToken: token))
                     i = next
                 } else {
-                    if !c.isWhitespace && c != "," { residual.append(c) }
+                    if !c.isWhitespace, c != "," {
+                        residual.append(c)
+                    }
                     i += 1
                 }
             }
@@ -180,10 +184,20 @@ final class HammerspoonScanner {
     nonisolated static func modifierFlags(fromToken token: String) -> NSEvent.ModifierFlags {
         let t = token.lowercased()
         var flags: NSEvent.ModifierFlags = []
-        if t.contains("cmd") || t.contains("command") || t.contains("\u{2318}") { flags.insert(.command) }
-        if t.contains("shift") || t.contains("\u{21E7}") { flags.insert(.shift) }
-        if t.contains("alt") || t.contains("option") || t.contains("opt") || t.contains("\u{2325}") { flags.insert(.option) }
-        if t.contains("ctrl") || t.contains("control") || t.contains("\u{2303}") { flags.insert(.control) }
+        if t.contains("cmd") || t.contains("command") || t.contains("\u{2318}") {
+            flags.insert(.command)
+        }
+        if t.contains("shift") || t.contains("\u{21E7}") {
+            flags.insert(.shift)
+        }
+        if t.contains("alt") || t.contains("option") || t.contains("opt") || t
+            .contains("\u{2325}")
+        {
+            flags.insert(.option)
+        }
+        if t.contains("ctrl") || t.contains("control") || t.contains("\u{2303}") {
+            flags.insert(.control)
+        }
         // "fn" is deliberately ignored: it isn't one of the four modifiers we
         // group conflicts by, and Hammerspoon can't register it as one anyway.
         return flags
@@ -194,7 +208,9 @@ final class HammerspoonScanner {
     /// to the ANSI character map the other scanners share.
     nonisolated static func keyCode(forHammerspoonKey key: String) -> UInt16? {
         let k = key.lowercased()
-        if let named = namedKeyMap[k] { return named }
+        if let named = namedKeyMap[k] {
+            return named
+        }
         guard k.count == 1 else { return nil }
         return characterKeyMap[k]
     }
@@ -230,24 +246,28 @@ final class HammerspoonScanner {
                     }
                     out.append(d)
                     i += 1
-                    if d == quote || d == "\n" { break }
+                    if d == quote || d == "\n" {
+                        break
+                    }
                 }
                 continue
             }
 
             // Comments start with `--`.
-            if c == "-" && i + 1 < n && chars[i + 1] == "-" {
+            if c == "-", i + 1 < n, chars[i + 1] == "-" {
                 let j = i + 2
                 // A `[`, optional run of `=`, then `[` opens a block comment.
-                if j < n && chars[j] == "[" {
+                if j < n, chars[j] == "[" {
                     var k = j + 1
                     var equals = 0
-                    while k < n && chars[k] == "=" { equals += 1; k += 1 }
-                    if k < n && chars[k] == "[" {
+                    while k < n, chars[k] == "=" {
+                        equals += 1; k += 1
+                    }
+                    if k < n, chars[k] == "[" {
                         let close = Array("]" + String(repeating: "=", count: equals) + "]")
                         i = k + 1
                         while i < n {
-                            if i + close.count <= n && matches(chars, at: i, close) {
+                            if i + close.count <= n, matches(chars, at: i, close) {
                                 i += close.count
                                 break
                             }
@@ -259,7 +279,9 @@ final class HammerspoonScanner {
                 // Otherwise it's a line comment: drop to the newline (keep the
                 // newline so line structure is preserved).
                 i += 2
-                while i < n && chars[i] != "\n" { i += 1 }
+                while i < n, chars[i] != "\n" {
+                    i += 1
+                }
                 continue
             }
 
@@ -295,7 +317,9 @@ final class HammerspoonScanner {
             switch c {
             case "(", "{", "[":
                 depth += 1
-                if depth > 1 { current.append(c) }
+                if depth > 1 {
+                    current.append(c)
+                }
             case ")", "}", "]":
                 depth -= 1
                 if depth == 0 {
@@ -320,7 +344,9 @@ final class HammerspoonScanner {
     /// whitespace. Anything else means this wasn't a plain call and we bail.
     private nonisolated static func firstOpenParen(_ chars: [Character], after index: Int) -> Int? {
         var i = index
-        while i < chars.count, chars[i].isWhitespace { i += 1 }
+        while i < chars.count, chars[i].isWhitespace {
+            i += 1
+        }
         guard i < chars.count, chars[i] == "(" else { return nil }
         return i
     }
@@ -328,7 +354,7 @@ final class HammerspoonScanner {
     /// True when `needle` appears in `chars` starting exactly at `index`.
     private nonisolated static func matches(_ chars: [Character], at index: Int, _ needle: [Character]) -> Bool {
         guard index + needle.count <= chars.count else { return false }
-        for offset in 0..<needle.count where chars[index + offset] != needle[offset] {
+        for offset in 0 ..< needle.count where chars[index + offset] != needle[offset] {
             return false
         }
         return true
@@ -337,18 +363,23 @@ final class HammerspoonScanner {
     /// Reads the content of a quoted string starting at its opening quote,
     /// returning the unquoted, unescaped content and the index just past the
     /// closing quote.
-    private nonisolated static func readQuoted(_ chars: [Character], openQuoteIndex: Int) -> (token: String, next: Int) {
+    private nonisolated static func readQuoted(
+        _ chars: [Character],
+        openQuoteIndex: Int
+    ) -> (token: String, next: Int) {
         let quote = chars[openQuoteIndex]
         var content = ""
         var i = openQuoteIndex + 1
         while i < chars.count {
             let c = chars[i]
-            if c == "\\" && i + 1 < chars.count {
+            if c == "\\", i + 1 < chars.count {
                 content.append(chars[i + 1])
                 i += 2
                 continue
             }
-            if c == quote { i += 1; break }
+            if c == quote {
+                i += 1; break
+            }
             content.append(c)
             i += 1
         }
@@ -357,20 +388,25 @@ final class HammerspoonScanner {
 
     /// Like `readQuoted` but keeps the surrounding quotes and raw escapes, for
     /// stitching an argument back together without disturbing its structure.
-    private nonisolated static func readQuotedRaw(_ chars: [Character], openQuoteIndex: Int) -> (raw: String, next: Int) {
+    private nonisolated static func readQuotedRaw(
+        _ chars: [Character],
+        openQuoteIndex: Int
+    ) -> (raw: String, next: Int) {
         let quote = chars[openQuoteIndex]
         var raw = String(quote)
         var i = openQuoteIndex + 1
         while i < chars.count {
             let c = chars[i]
             raw.append(c)
-            if c == "\\" && i + 1 < chars.count {
+            if c == "\\", i + 1 < chars.count {
                 raw.append(chars[i + 1])
                 i += 2
                 continue
             }
             i += 1
-            if c == quote { break }
+            if c == quote {
+                break
+            }
         }
         return (raw, i)
     }

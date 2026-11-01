@@ -61,8 +61,8 @@ struct ResultsHeader: View {
             .toggleStyle(.button)
             .controlSize(.small)
             .help(isPinned
-                  ? "面板会保持打开，直到按下 Escape 或点击菜单栏图标"
-                  : "点击其他应用时保持面板打开")
+                ? "面板会保持打开，直到按下 Escape 或点击菜单栏图标"
+                : "点击其他应用时保持面板打开")
             Button("导出", systemImage: "square.and.arrow.up", action: onExport)
                 .buttonStyle(.bordered)
                 .controlSize(.small)

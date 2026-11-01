@@ -12,7 +12,9 @@ enum ConflictScope: String, CaseIterable, Identifiable {
     /// Only definite clashes: two or more global hotkeys on the same combo.
     case definiteOnly
 
-    var id: Self { self }
+    var id: Self {
+        self
+    }
 
     /// Label shown in the scope picker.
     var label: String {

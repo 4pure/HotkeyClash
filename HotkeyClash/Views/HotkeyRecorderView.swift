@@ -2,7 +2,10 @@ import Carbon
 import SwiftUI
 
 struct HotkeyRecorderView: View {
-    private var settings: SettingsManager { .shared }
+    private var settings: SettingsManager {
+        .shared
+    }
+
     @State private var isRecording = false
     @State private var showReservedWarning = false
 
@@ -97,7 +100,9 @@ private struct KeyCaptureView: NSViewRepresentable {
 private final class KeyCaptureNSView: NSView {
     var onCapture: ((UInt32, UInt32) -> Void)?
 
-    override var acceptsFirstResponder: Bool { true }
+    override var acceptsFirstResponder: Bool {
+        true
+    }
 
     override func keyDown(with event: NSEvent) {
         let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)

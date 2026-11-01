@@ -1,13 +1,12 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the scan-to-scan diff. The identity rule (combo, not UUID) and the
 /// first-scan-has-no-baseline behaviour are the two things that would silently
 /// break the "N new" hint and the notification, so they're pinned here.
 @Suite("Conflict diff")
 struct ConflictDiffTests {
-
     // MARK: - Helpers
 
     private func binding(
@@ -103,7 +102,7 @@ struct ConflictDiffTests {
     @Test("Two new conflicts join both combos")
     func twoNotificationText() {
         let text = ConflictDiff.notificationText(newConflicts: [
-            conflict(keyCode: 0x0C), conflict(keyCode: 0x31)
+            conflict(keyCode: 0x0C), conflict(keyCode: 0x31),
         ])
         #expect(text.title == "发现 2 个新的快捷键冲突")
         #expect(text.body.contains(" 和 "))
@@ -116,7 +115,7 @@ struct ConflictDiffTests {
             conflict(keyCode: 0x0C),
             conflict(keyCode: 0x31),
             conflict(keyCode: 0x0F),
-            conflict(keyCode: 0x11)
+            conflict(keyCode: 0x11),
         ])
         #expect(text.title == "发现 4 个新的快捷键冲突")
         #expect(text.body.contains("另外 2 个"))

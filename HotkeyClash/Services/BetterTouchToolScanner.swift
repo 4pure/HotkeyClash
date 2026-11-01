@@ -1,9 +1,9 @@
 import AppKit
 import Foundation
-import SQLite3
 import os
+import SQLite3
 
-// nonisolated so the off-main store readers can log too; Logger is Sendable.
+/// nonisolated so the off-main store readers can log too; Logger is Sendable.
 private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", category: "BetterTouchToolScanner")
 
 /// Reads BetterTouchTool's data store and extracts enabled keyboard shortcut triggers.
@@ -17,7 +17,6 @@ private nonisolated let logger = Logger(subsystem: "com.hotkeyclash.app", catego
 /// it and to walk the parent chain for app scoping.
 @MainActor
 final class BetterTouchToolScanner {
-
     private static let storeDirectory = "~/Library/Application Support/BetterTouchTool"
 
     /// Read-size guard like the other config scanners. Preset-heavy stores get
@@ -32,7 +31,8 @@ final class BetterTouchToolScanner {
         }
 
         if let attrs = try? FileManager.default.attributesOfItem(atPath: storePath),
-           let size = attrs[.size] as? Int, size > Self.maxStoreBytes {
+           let size = attrs[.size] as? Int, size > Self.maxStoreBytes
+        {
             logger.warning("BetterTouchTool store exceeds size limit (\(size) bytes), skipping")
             return []
         }
@@ -136,7 +136,9 @@ final class BetterTouchToolScanner {
         for row in rows {
             guard let json = try? JSONSerialization.jsonObject(with: row.json) as? [String: Any] else { continue }
             jsonByPK[row.pk] = json
-            if let parent = row.parent { parentByPK[row.pk] = parent }
+            if let parent = row.parent {
+                parentByPK[row.pk] = parent
+            }
         }
 
         var bindings: [HotkeyBinding] = []
@@ -147,11 +149,16 @@ final class BetterTouchToolScanner {
 
             // Both enabled flags default to on when absent; a zero in either
             // means the user switched the trigger off.
-            if let enabled = json["BTTEnabled"] as? Int, enabled == 0 { continue }
-            if let enabled = json["BTTEnabled2"] as? Int, enabled == 0 { continue }
+            if let enabled = json["BTTEnabled"] as? Int, enabled == 0 {
+                continue
+            }
+            if let enabled = json["BTTEnabled2"] as? Int, enabled == 0 {
+                continue
+            }
 
             if let scope = containerBundleID(of: row.pk, jsonByPK: jsonByPK, parentByPK: parentByPK),
-               scope != "BT.G" {
+               scope != "BT.G"
+            {
                 continue
             }
 
@@ -163,9 +170,8 @@ final class BetterTouchToolScanner {
             } else if let char = json["BTTLayoutIndependentChar"] as? String {
                 keyCode = Self.keyCode(forLayoutIndependentChar: char)
             }
-            guard let keyCode else { continue }
-
-            guard let rawModifiers = json["BTTShortcutModifierKeys"] as? Int, rawModifiers >= 0 else { continue }
+            guard let keyCode, let rawModifiers = json["BTTShortcutModifierKeys"] as? Int,
+                  rawModifiers >= 0 else { continue }
             let modifiers = NSEvent.ModifierFlags(rawValue: UInt(rawModifiers))
                 .intersection([.command, .option, .shift, .control])
 
@@ -189,7 +195,7 @@ final class BetterTouchToolScanner {
 
     /// Walks the parent chain until it hits a row whose JSON names an app
     /// container. Returns nil when the chain runs out without finding one.
-    nonisolated private static func containerBundleID(
+    private nonisolated static func containerBundleID(
         of pk: Int64,
         jsonByPK: [Int64: [String: Any]],
         parentByPK: [Int64: Int64]
@@ -223,7 +229,7 @@ final class BetterTouchToolScanner {
 
     /// ANSI layout keycodes for single characters, matching the maps the other
     /// config scanners use.
-    nonisolated private static let characterKeyMap: [String: UInt16] = [
+    private nonisolated static let characterKeyMap: [String: UInt16] = [
         "a": 0x00, "s": 0x01, "d": 0x02, "f": 0x03, "h": 0x04, "g": 0x05,
         "z": 0x06, "x": 0x07, "c": 0x08, "v": 0x09, "b": 0x0B, "q": 0x0C,
         "w": 0x0D, "e": 0x0E, "r": 0x0F, "y": 0x10, "t": 0x11,

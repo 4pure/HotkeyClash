@@ -75,7 +75,7 @@ struct Conflict: Identifiable, Equatable {
     }
 
     init(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, bindings: [HotkeyBinding]) {
-        self.id = UUID()
+        id = UUID()
         self.keyCode = keyCode
         self.modifiers = modifiers
         self.bindings = bindings

@@ -106,7 +106,7 @@ struct ConflictListView: View {
             switch scanner.state {
             case .idle:
                 IdleView(onScan: { Task { await scanner.scan() } })
-            case .scanning(let progress):
+            case let .scanning(progress):
                 ScanningView(progress: progress)
             case .completed:
                 if scanner.conflicts.isEmpty {
@@ -118,7 +118,7 @@ struct ConflictListView: View {
                 } else {
                     splitResultsView
                 }
-            case .error(let message):
+            case let .error(message):
                 ErrorView(message: message, onRetry: { Task { await scanner.scan() } })
             }
         }
@@ -193,8 +193,15 @@ struct ConflictListView: View {
                     // The query is a shortcut, so answer it: who owns it, or that
                     // it is free. Runs once per debounced query, over one flat list.
                     ComboLookupView(
-                        displayString: ShortcutFormatter.displayString(keyCode: UInt32(combo.keyCode), modifiers: combo.modifiers),
-                        owners: ComboLookup.owners(keyCode: combo.keyCode, modifiers: combo.modifiers, in: scanner.allBindings)
+                        displayString: ShortcutFormatter.displayString(
+                            keyCode: UInt32(combo.keyCode),
+                            modifiers: combo.modifiers
+                        ),
+                        owners: ComboLookup.owners(
+                            keyCode: combo.keyCode,
+                            modifiers: combo.modifiers,
+                            in: scanner.allBindings
+                        )
                     )
                 } else {
                     // The stock search placeholder says "no results" and leaves the

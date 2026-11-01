@@ -5,7 +5,6 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "MenuBar
 
 @MainActor
 final class MenuBarScanner {
-
     /// Hard ceiling on menu nesting depth. Real menus top out around 4-5 levels,
     /// so anything deeper indicates a corrupted or hostile AX tree and is skipped
     /// to avoid unbounded recursion.
@@ -22,7 +21,11 @@ final class MenuBarScanner {
             switch app.activationPolicy {
             case .regular:
                 // Normal Dock app.
-                return Target(pid: app.processIdentifier, name: app.localizedName ?? "未知", bundleID: app.bundleIdentifier)
+                return Target(
+                    pid: app.processIdentifier,
+                    name: app.localizedName ?? "未知",
+                    bundleID: app.bundleIdentifier
+                )
             case .accessory:
                 // Menu-bar-only / agent app (e.g. Ollama). These keep their shortcuts
                 // in the conventional main menu bar (kAXMenuBar), so they are scanned
@@ -30,7 +33,11 @@ final class MenuBarScanner {
                 // system agents (which only have the inherited default Edit menu) is
                 // removed downstream by the common-shortcut filter, not here.
                 guard includeBackgroundApps else { return nil }
-                return Target(pid: app.processIdentifier, name: app.localizedName ?? "未知", bundleID: app.bundleIdentifier)
+                return Target(
+                    pid: app.processIdentifier,
+                    name: app.localizedName ?? "未知",
+                    bundleID: app.bundleIdentifier
+                )
             default:
                 // `.prohibited`: pure background daemon with no UI. Nothing to scan.
                 return nil
@@ -76,7 +83,14 @@ final class MenuBarScanner {
                 for topMenu in topMenus {
                     let topTitle = AccessibilityService.getTitle(of: topMenu) ?? ""
                     let menuItems = AccessibilityService.getChildren(of: topMenu)
-                    scanMenuItems(menuItems, path: topTitle, appName: target.name, bundleID: target.bundleID, depth: 0, into: &bindings)
+                    scanMenuItems(
+                        menuItems,
+                        path: topTitle,
+                        appName: target.name,
+                        bundleID: target.bundleID,
+                        depth: 0,
+                        into: &bindings
+                    )
                 }
             }
         }
@@ -104,7 +118,8 @@ final class MenuBarScanner {
 
             // Check for keyboard shortcut on this item
             if let shortcut = AccessibilityService.getMenuItemShortcut(from: item),
-               let keyCode = AccessibilityService.keyCode(for: shortcut.character) {
+               let keyCode = AccessibilityService.keyCode(for: shortcut.character)
+            {
                 let modifiers = AccessibilityService.convertAXModifiers(shortcut.modifiers)
                 let binding = HotkeyBinding(
                     keyCode: keyCode,
@@ -120,7 +135,14 @@ final class MenuBarScanner {
             // Recurse into submenus
             let children = AccessibilityService.getChildren(of: item)
             if !children.isEmpty {
-                scanMenuItems(children, path: fullPath, appName: appName, bundleID: bundleID, depth: depth + 1, into: &bindings)
+                scanMenuItems(
+                    children,
+                    path: fullPath,
+                    appName: appName,
+                    bundleID: bundleID,
+                    depth: depth + 1,
+                    into: &bindings
+                )
             }
         }
     }

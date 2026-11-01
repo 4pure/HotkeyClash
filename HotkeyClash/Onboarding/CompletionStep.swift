@@ -3,7 +3,9 @@ import SwiftUI
 struct CompletionStep: View {
     var onFinish: () -> Void
 
-    private var settings: SettingsManager { .shared }
+    private var settings: SettingsManager {
+        .shared
+    }
 
     var body: some View {
         VStack(spacing: 16) {

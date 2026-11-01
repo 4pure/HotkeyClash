@@ -1,6 +1,6 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the Alfred workflow parsing. Fixtures mirror the real info.plist
 /// shape: a workflow dict with a top-level `disabled` flag and an `objects`
@@ -8,7 +8,6 @@ import Testing
 /// a `hotmod` that is the raw Cocoa NSEvent.ModifierFlags value.
 @Suite("Alfred scanner")
 struct AlfredScannerTests {
-
     // MARK: - Fixtures
 
     /// Raw Cocoa modifier values, the way Alfred stores `hotmod`.
@@ -60,7 +59,11 @@ struct AlfredScannerTests {
         #expect(AlfredScanner.modifierFlags(fromHotmod: Self.cmd) == [.command])
         #expect(AlfredScanner.modifierFlags(fromHotmod: Self.option) == [.option])
         #expect(AlfredScanner.modifierFlags(fromHotmod: Self.control + Self.shift) == [.control, .shift])
-        #expect(AlfredScanner.modifierFlags(fromHotmod: Self.cmd + Self.option + Self.control) == [.command, .option, .control])
+        #expect(AlfredScanner.modifierFlags(fromHotmod: Self.cmd + Self.option + Self.control) == [
+            .command,
+            .option,
+            .control,
+        ])
         #expect(AlfredScanner.modifierFlags(fromHotmod: 0) == [])
     }
 

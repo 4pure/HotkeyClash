@@ -1,10 +1,9 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 @Suite("ShortcutSymbolParser")
 struct ShortcutSymbolParserTests {
-
     @Test("Option+Space parses from Unicode / word forms")
     func optionSpace() {
         let a = ShortcutSymbolParser.parse("⌥Space")

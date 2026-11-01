@@ -26,7 +26,9 @@ nonisolated enum LikelyWinner: Equatable {
 
         // Menu items are the top of the stack, so if that is the lowest layer
         // present then every binding is a menu item and none of them compete.
-        if lowest == .menuItem { return .focusDependent }
+        if lowest == .menuItem {
+            return .focusDependent
+        }
 
         let contenders = layers.filter { $0.1 == lowest }.map(\.0)
         if contenders.count == 1 {
@@ -38,9 +40,9 @@ nonisolated enum LikelyWinner: Equatable {
     /// Plain-language verdict, used verbatim in the detail pane and the export.
     var summary: String {
         switch self {
-        case .likely(let binding, let layer):
+        case let .likely(binding, layer):
             "\(binding.ownerName) 最有可能胜出。\(layer.explanation)"
-        case .tied(let bindings, let layer):
+        case let .tied(bindings, layer):
             "\(joined(bindings.map(\.ownerName))) 都挂在同一层，因此谁先注册谁胜出。HotkeyClash 无法读取该注册顺序。\(layer.explanation)"
         case .focusDependent:
             "哪个应用在前台，哪个就胜出。这些都是菜单快捷键，不会为同一次按键互相竞争。"
@@ -49,7 +51,9 @@ nonisolated enum LikelyWinner: Equatable {
 
     /// The binding to mark in the list, when there is a single clear favourite.
     var winningBindingID: UUID? {
-        if case .likely(let binding, _) = self { return binding.id }
+        if case let .likely(binding, _) = self {
+            return binding.id
+        }
         return nil
     }
 

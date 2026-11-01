@@ -20,9 +20,9 @@ struct ShortcutTestCallout: View {
             switch state {
             case .idle:
                 prompt
-            case .unavailable(let reason):
+            case let .unavailable(reason):
                 unavailable(reason)
-            case .listening(let secondsRemaining):
+            case let .listening(secondsRemaining):
                 listening(secondsRemaining: secondsRemaining)
             case .finished:
                 // Always present for a finished test of this conflict; the tester
@@ -139,11 +139,11 @@ struct ShortcutTestCallout: View {
     /// winner than the layer heuristic predicted. That is the heuristic being
     /// wrong, and burying it would defeat the point of testing at all.
     private func disagreementNote(for verdict: ShortcutTestVerdict) -> String? {
-        guard case .likely(let predicted, _) = conflict.likelyWinner else { return nil }
+        guard case let .likely(predicted, _) = conflict.likelyWinner else { return nil }
         switch verdict {
-        case .reachedApp(let binding, _) where binding.id != predicted.id:
+        case let .reachedApp(binding, _) where binding.id != predicted.id:
             return "上方推测指向 \(predicted.ownerName)。这才是实际结果。"
-        case .swallowedByTap(let candidates) where candidates.count == 1 && candidates[0] != predicted.ownerName:
+        case let .swallowedByTap(candidates) where candidates.count == 1 && candidates[0] != predicted.ownerName:
             return "上方推测指向 \(predicted.ownerName)。这才是实际结果。"
         case .unregisteredApp:
             return "上方推测指向扫描已知的 \(predicted.ownerName)。而此项不在扫描记录中。"

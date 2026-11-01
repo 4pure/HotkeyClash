@@ -2,7 +2,10 @@ import SwiftUI
 
 struct GeneralSettingsTab: View {
     @State private var hasAccessibility = false
-    private var settings: SettingsManager { .shared }
+    private var settings: SettingsManager {
+        .shared
+    }
+
     private let notifier = ConflictNotifier()
 
     /// Turning this on asks for notification permission first, and only sticks if
@@ -172,7 +175,11 @@ struct GeneralSettingsTab: View {
                                     .font(.caption2)
                                     .foregroundStyle(.secondary)
                                 Button("打开系统设置") {
-                                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                                    if let url =
+                                        URL(
+                                            string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
+                                        )
+                                    {
                                         NSWorkspace.shared.open(url)
                                     }
                                 }
@@ -204,7 +211,9 @@ struct GeneralSettingsTab: View {
                 if granted != hasAccessibility {
                     hasAccessibility = granted
                 }
-                if granted { break }
+                if granted {
+                    break
+                }
             }
         }
     }

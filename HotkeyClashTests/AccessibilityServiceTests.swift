@@ -1,13 +1,12 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the pure AX translation helpers: character/glyph to virtual key code,
 /// and AX modifier flags to NSEvent.ModifierFlags. These changed when menu-bar app
 /// scanning was widened, so they are pinned here.
 @Suite("AccessibilityService mapping")
 struct AccessibilityServiceTests {
-
     // MARK: - keyCode(for:)
 
     @Test("Letters map to their virtual key codes, case-insensitively")

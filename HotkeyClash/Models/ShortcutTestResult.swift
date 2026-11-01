@@ -7,7 +7,6 @@ import AppKit
 /// pure and testable and leaves this type as a plain record of what the event
 /// taps and the workspace reported.
 nonisolated struct ShortcutTestResult: Equatable {
-
     /// How far up the event stack the keypress got before something claimed it.
     ///
     /// HotkeyClash listens twice: once at the head of the event tap chain, ahead

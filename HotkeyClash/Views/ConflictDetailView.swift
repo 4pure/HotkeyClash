@@ -91,7 +91,9 @@ struct ConflictDetailView: View {
         conflict.bindings.sorted { lhs, rhs in
             let lhsLayer = HotkeyLayer.classify(lhs)
             let rhsLayer = HotkeyLayer.classify(rhs)
-            if lhsLayer != rhsLayer { return lhsLayer < rhsLayer }
+            if lhsLayer != rhsLayer {
+                return lhsLayer < rhsLayer
+            }
             return lhs.ownerName < rhs.ownerName
         }
     }

@@ -5,10 +5,10 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "SystemS
 
 @MainActor
 final class SystemShortcutScanner {
-
     func scan() -> [HotkeyBinding] {
         guard let defaults = UserDefaults(suiteName: "com.apple.symbolichotkeys"),
-              let hotkeys = defaults.dictionary(forKey: "AppleSymbolicHotKeys") else {
+              let hotkeys = defaults.dictionary(forKey: "AppleSymbolicHotKeys")
+        else {
             logger.warning("Could not read com.apple.symbolichotkeys")
             return []
         }
@@ -20,21 +20,21 @@ final class SystemShortcutScanner {
 
             // Only include enabled shortcuts
             let enabled = entry["enabled"] as? Bool ?? false
-            guard enabled else { continue }
-
-            guard let valueDict = entry["value"] as? [String: Any],
+            guard enabled,
+                  let valueDict = entry["value"] as? [String: Any],
                   let parameters = valueDict["parameters"] as? [Any],
                   parameters.count >= 3 else { continue }
 
             // parameters: [charOrFFFF, keyCode, carbonModifiers]
             guard let keyCodeValue = parameters[1] as? Int,
-                  let carbonMods = parameters[2] as? Int else { continue }
-
-            guard let keyCode = UInt16(exactly: keyCodeValue) else { continue }
+                  let carbonMods = parameters[2] as? Int,
+                  let keyCode = UInt16(exactly: keyCodeValue) else { continue }
             let modifiers = convertCarbonModifiers(carbonMods)
 
             // Skip entries with no key code (some system shortcuts have keyCode 65535 / 0xFFFF)
-            if keyCode == 0xFFFF { continue }
+            if keyCode == 0xFFFF {
+                continue
+            }
 
             let shortcutID = Int(idString) ?? -1
             let name = shortcutNames[shortcutID] ?? "系统快捷键 \(idString)"
@@ -66,11 +66,21 @@ final class SystemShortcutScanner {
     /// - Bit 23 (8388608) = Globe / Function (used by window tiling etc.)
     private func convertCarbonModifiers(_ carbonMods: Int) -> NSEvent.ModifierFlags {
         var flags: NSEvent.ModifierFlags = []
-        if carbonMods & 131_072 != 0 { flags.insert(.shift) }
-        if carbonMods & 262_144 != 0 { flags.insert(.control) }
-        if carbonMods & 524_288 != 0 { flags.insert(.option) }
-        if carbonMods & 1_048_576 != 0 { flags.insert(.command) }
-        if carbonMods & 8_388_608 != 0 { flags.insert(.function) }
+        if carbonMods & 131_072 != 0 {
+            flags.insert(.shift)
+        }
+        if carbonMods & 262_144 != 0 {
+            flags.insert(.control)
+        }
+        if carbonMods & 524_288 != 0 {
+            flags.insert(.option)
+        }
+        if carbonMods & 1_048_576 != 0 {
+            flags.insert(.command)
+        }
+        if carbonMods & 8_388_608 != 0 {
+            flags.insert(.function)
+        }
         return flags
     }
 

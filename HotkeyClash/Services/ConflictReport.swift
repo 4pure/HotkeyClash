@@ -5,7 +5,6 @@ import Foundation
 /// Pure value-in, string-out so it stays testable and free of UI concerns.
 /// The view layer only handles the save panel and writing the result to disk.
 enum ConflictReport {
-
     /// Renders the full conflict list as Markdown, grouped into real conflicts
     /// (always-on) and menu overlaps (focus-dependent), mirroring the on-screen
     /// ranking. Pass `rankedConflicts` so the report order matches the sidebar.
@@ -23,10 +22,15 @@ enum ConflictReport {
         lines.append("")
         lines.append("生成于 \(dateFormatter.string(from: generatedAt))")
         lines.append("")
-        lines.append(summaryLine(real: real.count, overlaps: overlaps.count, bindingCount: bindingCount, scanDuration: scanDuration))
+        lines.append(summaryLine(
+            real: real.count,
+            overlaps: overlaps.count,
+            bindingCount: bindingCount,
+            scanDuration: scanDuration
+        ))
         lines.append("")
 
-        if real.isEmpty && overlaps.isEmpty {
+        if real.isEmpty, overlaps.isEmpty {
             lines.append("未发现冲突。")
             lines.append("")
             return lines.joined(separator: "\n")
@@ -37,7 +41,9 @@ enum ConflictReport {
             lines.append("")
             lines.append("这些冲突涉及始终生效的全局或系统快捷键，因此无论哪个应用在前台都会冲突。")
             lines.append("")
-            for conflict in real { lines += section(for: conflict) }
+            for conflict in real {
+                lines += section(for: conflict)
+            }
         }
 
         if !overlaps.isEmpty {
@@ -45,7 +51,9 @@ enum ConflictReport {
             lines.append("")
             lines.append("这些是共享同一组合键的应用菜单快捷键。各自仅在对应应用聚焦时触发，实际中很少真正冲突。")
             lines.append("")
-            for conflict in overlaps { lines += section(for: conflict) }
+            for conflict in overlaps {
+                lines += section(for: conflict)
+            }
         }
 
         return lines.joined(separator: "\n")
@@ -66,7 +74,10 @@ enum ConflictReport {
         }
         for binding in sortedBindings(conflict.bindings) {
             let layer = HotkeyLayer.classify(binding)
-            lines.append("- **\(binding.ownerName)** (\(sourceLabel(binding.source)), \(layer.label)): \(binding.action)")
+            lines
+                .append(
+                    "- **\(binding.ownerName)** (\(sourceLabel(binding.source)), \(layer.label)): \(binding.action)"
+                )
         }
         lines.append("")
         return lines
@@ -87,7 +98,9 @@ enum ConflictReport {
         bindings.sorted { lhs, rhs in
             let lhsLayer = HotkeyLayer.classify(lhs)
             let rhsLayer = HotkeyLayer.classify(rhs)
-            if lhsLayer != rhsLayer { return lhsLayer < rhsLayer }
+            if lhsLayer != rhsLayer {
+                return lhsLayer < rhsLayer
+            }
             return lhs.ownerName < rhs.ownerName
         }
     }

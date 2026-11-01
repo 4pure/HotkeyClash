@@ -15,7 +15,9 @@ enum PanelTextSize: Int, CaseIterable, Identifiable {
     case larger
     case largest
 
-    var id: Int { rawValue }
+    var id: Int {
+        rawValue
+    }
 
     var label: String {
         switch self {
@@ -40,10 +42,14 @@ enum PanelTextSize: Int, CaseIterable, Identifiable {
 
     /// One step up, or nil at the top. Nil rather than clamping so the key
     /// handler can tell "nothing to do" apart from "done".
-    var stepUp: PanelTextSize? { PanelTextSize(rawValue: rawValue + 1) }
+    var stepUp: PanelTextSize? {
+        PanelTextSize(rawValue: rawValue + 1)
+    }
 
     /// One step down, or nil at the bottom.
-    var stepDown: PanelTextSize? { PanelTextSize(rawValue: rawValue - 1) }
+    var stepDown: PanelTextSize? {
+        PanelTextSize(rawValue: rawValue - 1)
+    }
 
     // MARK: - Layout
 
@@ -56,7 +62,9 @@ enum PanelTextSize: Int, CaseIterable, Identifiable {
 
     /// The sidebar grows with the text, or larger sizes would just truncate
     /// every row and nobody would be better off.
-    var sidebarWidth: CGFloat { (Self.baseSidebarWidth * scale).rounded() }
+    var sidebarWidth: CGFloat {
+        (Self.baseSidebarWidth * scale).rounded()
+    }
 
     /// The panel size for this text size, never larger than the space it has
     /// to fit in. Largest on a 13 inch display would otherwise open with its

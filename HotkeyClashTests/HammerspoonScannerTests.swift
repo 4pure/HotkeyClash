@@ -1,6 +1,6 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the Hammerspoon `init.lua` parsing. Because the config is Lua
 /// source rather than a structured file, the fixtures here are little snippets of
@@ -8,7 +8,6 @@ import Testing
 /// ones that hide behind variables, and never trip over comments.
 @Suite("Hammerspoon scanner")
 struct HammerspoonScannerTests {
-
     // MARK: - Happy path
 
     @Test("Table mods with a character key parses")

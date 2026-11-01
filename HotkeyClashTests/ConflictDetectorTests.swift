@@ -1,12 +1,11 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for grouping bindings into conflicts by key combo, and the sort order.
 @MainActor
 @Suite("Conflict detection")
 struct ConflictDetectorTests {
-
     private func binding(
         keyCode: UInt16,
         modifiers: NSEvent.ModifierFlags,
@@ -19,7 +18,7 @@ struct ConflictDetectorTests {
     @Test("A combo claimed by only one binding is not a conflict")
     func singleBindingIsNoConflict() {
         let conflicts = ConflictDetector.detect(bindings: [
-            binding(keyCode: 0x0C, modifiers: [.command], owner: "Solo", source: .menuBar)
+            binding(keyCode: 0x0C, modifiers: [.command], owner: "Solo", source: .menuBar),
         ])
         #expect(conflicts.isEmpty)
     }

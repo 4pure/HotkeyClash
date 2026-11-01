@@ -26,7 +26,9 @@ struct ConflictRow: View {
         .padding(.vertical, 7)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(conflict.displayString), \(conflict.severity.accessibilityDescription), \(clashDescription)")
+        .accessibilityLabel(
+            "\(conflict.displayString), \(conflict.severity.accessibilityDescription), \(clashDescription)"
+        )
     }
 
     private var clashDescription: String {

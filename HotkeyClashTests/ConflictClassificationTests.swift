@@ -1,13 +1,12 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for how a Conflict is classified: real (always-on) vs app overlap
 /// (focus-dependent), and its severity. This is the logic that drives the
 /// results filter, so it is locked down here rather than verified by eye.
 @Suite("Conflict classification")
 struct ConflictClassificationTests {
-
     // MARK: - Helpers
 
     private func binding(
@@ -65,7 +64,7 @@ struct ConflictClassificationTests {
     func manyMenuAppsStillAppOverlap() {
         // The universal Cmd+Q across dozens of apps must not be promoted to a real
         // conflict just because many apps share it: each only fires when focused.
-        let bindings = (0..<30).map { binding(owner: "App\($0)", source: .menuBar) }
+        let bindings = (0 ..< 30).map { binding(owner: "App\($0)", source: .menuBar) }
         #expect(conflict(bindings).category == .appOverlap)
     }
 

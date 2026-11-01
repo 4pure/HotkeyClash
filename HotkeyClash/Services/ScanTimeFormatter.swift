@@ -13,7 +13,6 @@ import Foundation
 /// stops mattering; what matters is that it is ancient, and "8d ago" says that
 /// just as well as any calendar date would.
 enum ScanTimeFormatter {
-
     /// Below this, a scan is fresh enough that a number would be noise.
     private static let justNowThreshold: TimeInterval = 45
 
@@ -27,12 +26,16 @@ enum ScanTimeFormatter {
         guard age >= justNowThreshold else { return "刚刚" }
 
         let minutes = Int((age / 60).rounded())
-        if minutes < 60 { return "\(max(1, minutes)) 分钟前" }
+        if minutes < 60 {
+            return "\(max(1, minutes)) 分钟前"
+        }
 
         let hours = Int((age / 3600).rounded())
-        if hours < 24 { return "\(max(1, hours)) 小时前" }
+        if hours < 24 {
+            return "\(max(1, hours)) 小时前"
+        }
 
-        let days = Int((age / 86_400).rounded())
+        let days = Int((age / 86400).rounded())
         return "\(max(1, days)) 天前"
     }
 

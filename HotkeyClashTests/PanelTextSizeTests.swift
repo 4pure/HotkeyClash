@@ -1,6 +1,6 @@
 import CoreGraphics
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the panel's text size steps and the layout that follows them.
 ///
@@ -8,7 +8,6 @@ import Testing
 /// ends, and a big size never produces a panel larger than the screen it opens on.
 @Suite("Panel text size")
 struct PanelTextSizeTests {
-
     // MARK: - Steps
 
     @Test("Stepping up walks every size in order, then stops")

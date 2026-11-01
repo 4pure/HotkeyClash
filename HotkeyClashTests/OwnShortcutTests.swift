@@ -1,7 +1,7 @@
 import AppKit
 import Carbon
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Covers the app reporting its own panel shortcut: the modifier round trip that
 /// makes it possible, and the classification that decides how the result reads.
@@ -10,7 +10,6 @@ import Testing
 /// and HotkeyClash listed everyone's shortcuts but its own.
 @Suite("Own shortcut", .bug("https://github.com/Wunderlandmedia/HotkeyClash/issues/4"))
 struct OwnShortcutTests {
-
     private func binding(
         owner: String,
         source: HotkeyBinding.BindingSource
@@ -35,7 +34,7 @@ struct OwnShortcutTests {
         (UInt32(optionKey), .option),
         (UInt32(controlKey), .control),
         (UInt32(cmdKey | shiftKey), [.command, .shift]),
-        (0, [])
+        (0, []),
     ]
 
     @Test("Carbon masks convert back to Cocoa flags", arguments: modifierCases)
@@ -85,7 +84,7 @@ struct OwnShortcutTests {
             modifiers: [.command, .shift],
             bindings: [
                 binding(owner: "HotkeyClash", source: .globalHotkey),
-                binding(owner: "Finder", source: .menuBar)
+                binding(owner: "Finder", source: .menuBar),
             ]
         )
         // The whole point of the issue: a global hotkey shadows the menu item, so
@@ -101,7 +100,7 @@ struct OwnShortcutTests {
             modifiers: [.command, .shift],
             bindings: [
                 binding(owner: "HotkeyClash", source: .globalHotkey),
-                binding(owner: "macOS", source: .systemShortcut)
+                binding(owner: "macOS", source: .systemShortcut),
             ]
         )
         #expect(conflict.severity == .definite)

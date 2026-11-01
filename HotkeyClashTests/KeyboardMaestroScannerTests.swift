@@ -1,13 +1,12 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the Keyboard Maestro plist parsing. Fixtures mirror the real
 /// library shape: MacroGroups wrapping Macros wrapping Triggers, with hot key
 /// triggers carrying a virtual KeyCode and a Carbon modifier mask.
 @Suite("Keyboard Maestro scanner")
 struct KeyboardMaestroScannerTests {
-
     // MARK: - Fixtures
 
     private func hotKeyTrigger(keyCode: Int, modifiers: Int) -> [String: Any] {

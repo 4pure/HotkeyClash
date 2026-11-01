@@ -1,6 +1,6 @@
 import AppKit
-import SwiftUI
 import os
+import SwiftUI
 
 private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "AppDelegate")
 
@@ -48,11 +48,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         onboardingWindow = window
     }
 
-    // Closing the onboarding window early (red button) is treated as finishing it,
-    // so the app still installs its menu bar item instead of running headless.
+    /// Closing the onboarding window early (red button) is treated as finishing it,
+    /// so the app still installs its menu bar item instead of running headless.
     func windowWillClose(_ notification: Notification) {
-        guard notification.object as? NSWindow == onboardingWindow else { return }
-        guard !SettingsManager.shared.hasCompletedOnboarding else { return }
+        guard notification.object as? NSWindow == onboardingWindow,
+              !SettingsManager.shared.hasCompletedOnboarding else { return }
         SettingsManager.shared.hasCompletedOnboarding = true
         onboardingWindow = nil
         completeAppSetup()
@@ -129,7 +129,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         startWorkspaceWatcher()
 
         // Scan on launch if enabled and AX permission is granted
-        if settings.scanOnLaunch && AccessibilityService.checkPermission() {
+        if settings.scanOnLaunch, AccessibilityService.checkPermission() {
             startScan(rescan: false)
         }
 
@@ -149,8 +149,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private func startWorkspaceWatcher() {
         let watcher = WorkspaceWatcher(
             shouldRescan: { [weak self] in
-                guard let self else { return false }
-                guard SettingsManager.shared.autoRescanOnAppChange else { return false }
+                guard let self, SettingsManager.shared.autoRescanOnAppChange else { return false }
                 // A scan that cannot read app menus would come back with less than
                 // the results already on screen, which is worse than being stale.
                 guard AccessibilityService.checkPermission() else { return false }
@@ -238,7 +237,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if notifyOnNewConflicts,
                SettingsManager.shared.notifyOnNewConflicts,
                !statusBar.isPanelVisible,
-               !scanner.newConflicts.isEmpty {
+               !scanner.newConflicts.isEmpty
+            {
                 conflictNotifier.notify(newConflicts: scanner.newConflicts)
             }
         }

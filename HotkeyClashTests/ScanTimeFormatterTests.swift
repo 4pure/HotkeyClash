@@ -1,6 +1,6 @@
 import Foundation
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the staleness label in the results header.
 ///
@@ -10,7 +10,6 @@ import Testing
 /// the wall clock, so none of this can go flaky at an inconvenient hour.
 @Suite("Scan time formatter")
 struct ScanTimeFormatterTests {
-
     /// Fixed reference point so nothing here depends on when the suite runs.
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -47,16 +46,16 @@ struct ScanTimeFormatterTests {
     @Test("An hour in, it switches to hours rather than showing 60m", arguments: [
         (3600.0, "1 小时前"),
         (7200.0, "2 小时前"),
-        (82_800.0, "23 小时前")
+        (82800.0, "23 小时前")
     ])
     func hours(secondsAgo: TimeInterval, expected: String) {
         #expect(phrase(secondsAgo: secondsAgo) == expected)
     }
 
     @Test("A day in, it switches to days", arguments: [
-        (86_400.0, "1 天前"),
-        (86_400.0 * 3, "3 天前"),
-        (86_400.0 * 30, "30 天前")
+        (86400.0, "1 天前"),
+        (86400.0 * 3, "3 天前"),
+        (86400.0 * 30, "30 天前")
     ])
     func days(secondsAgo: TimeInterval, expected: String) {
         #expect(phrase(secondsAgo: secondsAgo) == expected)
@@ -68,7 +67,7 @@ struct ScanTimeFormatterTests {
     func unitBoundariesHold() {
         // Walking the whole day is the cheap way to catch a rounding change that
         // quietly reintroduces "0 分钟前" or lets "60 分钟前" through.
-        for seconds in stride(from: 45.0, through: 86_400.0, by: 37.0) {
+        for seconds in stride(from: 45.0, through: 86400.0, by: 37.0) {
             let text = phrase(secondsAgo: seconds)
             #expect(text.hasPrefix("0") == false, "Zero count at \(seconds)s: \(text)")
             #expect(text != "60 分钟前", "Should have rolled over to hours at \(seconds)s")

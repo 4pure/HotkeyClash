@@ -1,12 +1,11 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the Markdown export. The report is what users share in bug reports,
 /// so its structure (sections, severity, per-app lines) is locked down here.
 @Suite("Conflict report")
 struct ConflictReportTests {
-
     // MARK: - Helpers
 
     private func binding(

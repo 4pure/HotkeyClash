@@ -10,7 +10,6 @@ import AppKit
 /// still returns conflicts only, so this never turns into a browsable list of
 /// every shortcut, which is KeyClu's job.
 enum ComboLookup {
-
     /// Parses a query like "opt cmd t", "cmd+shift+4", or "⌥⌘T" into a combo.
     /// Returns nil unless every token is a modifier or a key name, there is exactly
     /// one key, and at least one modifier. The modifier rule keeps a bare "t" or
@@ -20,7 +19,13 @@ enum ComboLookup {
         var text = query.lowercased()
         // Glyphs and "+" become spaces around words, so "⌥⌘t" and "cmd+t" split
         // the same way "opt cmd t" does.
-        for (glyph, word) in [("\u{2318}", "cmd"), ("\u{2325}", "opt"), ("\u{21E7}", "shift"), ("\u{2303}", "ctrl"), ("+", "")] {
+        for (glyph, word) in [
+            ("\u{2318}", "cmd"),
+            ("\u{2325}", "opt"),
+            ("\u{21E7}", "shift"),
+            ("\u{2303}", "ctrl"),
+            ("+", ""),
+        ] {
             text = text.replacingOccurrences(of: glyph, with: " \(word) ")
         }
 
@@ -46,7 +51,11 @@ enum ComboLookup {
 
     /// Every scanned binding on the combo, matched the same way `ConflictDetector`
     /// groups them, so a lookup and the conflict list never disagree.
-    static func owners(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, in bindings: [HotkeyBinding]) -> [HotkeyBinding] {
+    static func owners(
+        keyCode: UInt16,
+        modifiers: NSEvent.ModifierFlags,
+        in bindings: [HotkeyBinding]
+    ) -> [HotkeyBinding] {
         bindings.filter { $0.keyCode == keyCode && $0.normalizedModifiers == modifiers }
     }
 
@@ -63,7 +72,7 @@ enum ComboLookup {
     /// "f5", "↩") and the spelled-out search words ("return", "enter") count.
     private static let keyCodes: [String: UInt16] = {
         var map: [String: UInt16] = [:]
-        for code in UInt32(0)...0x7F {
+        for code in UInt32(0) ... 0x7F {
             let name = ShortcutFormatter.keyName(for: code)
             guard !name.hasPrefix("Key(") else { continue }
             map[name.lowercased()] = UInt16(code)

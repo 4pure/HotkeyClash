@@ -1,11 +1,10 @@
-import ApplicationServices
 import AppKit
+import ApplicationServices
 
 // Pure Accessibility C-API calls with no shared mutable state, so this is
 // nonisolated: the heavy menu traversal can run off the main actor (Apple also
 // recommends not calling AX APIs on the main thread).
 nonisolated enum AccessibilityService {
-
     // MARK: - Permission Check
 
     static func checkPermission() -> Bool {
@@ -96,7 +95,8 @@ nonisolated enum AccessibilityService {
         var cmdChar: CFTypeRef?
         let charResult = AXUIElementCopyAttributeValue(menuItem, "AXMenuItemCmdChar" as CFString, &cmdChar)
         if charResult == .success, let char = cmdChar as? String, !char.isEmpty,
-           keyCode(for: char) != nil {
+           keyCode(for: char) != nil
+        {
             return (character: char, modifiers: mods)
         }
 
@@ -136,10 +136,18 @@ nonisolated enum AccessibilityService {
         if axMods & 0x08 == 0 {
             flags.insert(.command)
         }
-        if axMods & 0x01 != 0 { flags.insert(.shift) }
-        if axMods & 0x02 != 0 { flags.insert(.option) }
-        if axMods & 0x04 != 0 { flags.insert(.control) }
-        if axMods & 0x10 != 0 { flags.insert(.function) }
+        if axMods & 0x01 != 0 {
+            flags.insert(.shift)
+        }
+        if axMods & 0x02 != 0 {
+            flags.insert(.option)
+        }
+        if axMods & 0x04 != 0 {
+            flags.insert(.control)
+        }
+        if axMods & 0x10 != 0 {
+            flags.insert(.function)
+        }
 
         return flags
     }
@@ -203,28 +211,28 @@ nonisolated enum AccessibilityService {
     private static func character(forGlyph glyph: Int) -> String? {
         // Carbon Menus.h glyph codes observed on modern macOS.
         switch glyph {
-        case 2, 3: return "\t"       // Tab / Shift+Tab (same key code)
-        case 4: return "\r"          // Return / Enter
-        case 9: return " "           // Space — the Alt/Option+Space miss
-        case 23: return "\u{08}"     // Delete
-        case 27: return "\u{1B}"     // Escape
-        case 100: return "\u{F702}"  // Left arrow
-        case 101: return "\u{F703}"  // Right arrow
-        case 104: return "\u{F700}"  // Up arrow
-        case 106: return "\u{F701}"  // Down arrow
-        case 111: return "\u{F704}"  // F1 … (common F-key glyph base; 111–122 ≈ F1–F12)
-        case 112: return "\u{F705}"
-        case 113: return "\u{F706}"
-        case 114: return "\u{F707}"
-        case 115: return "\u{F708}"
-        case 116: return "\u{F709}"
-        case 117: return "\u{F70A}"
-        case 118: return "\u{F70B}"
-        case 119: return "\u{F70C}"
-        case 120: return "\u{F70D}"
-        case 121: return "\u{F70E}"
-        case 122: return "\u{F70F}"
-        default: return nil
+        case 2, 3: "\t" // Tab / Shift+Tab (same key code)
+        case 4: "\r" // Return / Enter
+        case 9: " " // Space — the Alt/Option+Space miss
+        case 23: "\u{08}" // Delete
+        case 27: "\u{1B}" // Escape
+        case 100: "\u{F702}" // Left arrow
+        case 101: "\u{F703}" // Right arrow
+        case 104: "\u{F700}" // Up arrow
+        case 106: "\u{F701}" // Down arrow
+        case 111: "\u{F704}" // F1 … (common F-key glyph base; 111–122 ≈ F1–F12)
+        case 112: "\u{F705}"
+        case 113: "\u{F706}"
+        case 114: "\u{F707}"
+        case 115: "\u{F708}"
+        case 116: "\u{F709}"
+        case 117: "\u{F70A}"
+        case 118: "\u{F70B}"
+        case 119: "\u{F70C}"
+        case 120: "\u{F70D}"
+        case 121: "\u{F70E}"
+        case 122: "\u{F70F}"
+        default: nil
         }
     }
 }

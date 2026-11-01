@@ -1,13 +1,12 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the event-stack classification that the likely-winner hint rests on.
 /// Every tool HotkeyClash parses should land on a deliberate layer, not the
 /// catch-all, so a new scanner that forgets to register itself fails here.
 @Suite("Hotkey layer")
 struct HotkeyLayerTests {
-
     private func binding(
         owner: String,
         bundleID: String?,
@@ -56,7 +55,9 @@ struct HotkeyLayerTests {
         let bundleID: String?
         let expected: HotkeyLayer
 
-        var testDescription: String { "\(owner) is \(expected.label)" }
+        var testDescription: String {
+            "\(owner) is \(expected.label)"
+        }
     }
 
     @Test(

@@ -28,7 +28,7 @@ final class HotKeyManager {
 
         // Carbon delivers kEventHotKeyPressed on the main thread, so assuming
         // main-actor isolation to reach the stored trigger is safe here.
-        let installStatus = InstallEventHandler(GetApplicationEventTarget(), { (_, _, _) -> OSStatus in
+        let installStatus = InstallEventHandler(GetApplicationEventTarget(), { _, _, _ -> OSStatus in
             MainActor.assumeIsolated {
                 HotKeyManager.shared.onTrigger?()
             }
@@ -69,7 +69,6 @@ final class HotKeyManager {
 }
 
 enum ShortcutFormatter {
-
     /// How the Globe key is written out. Apple draws a globe icon; we have a plain
     /// string to fill, and the project does not put emoji in the UI, so the word it
     /// is. 「地球键 E」也贴近人们口头说法。
@@ -95,10 +94,18 @@ enum ShortcutFormatter {
 
     static func displayString(keyCode: UInt32, carbonModifiers: UInt32) -> String {
         var parts: [String] = []
-        if carbonModifiers & UInt32(controlKey) != 0 { parts.append("\u{2303}") }
-        if carbonModifiers & UInt32(optionKey) != 0 { parts.append("\u{2325}") }
-        if carbonModifiers & UInt32(shiftKey) != 0 { parts.append("\u{21E7}") }
-        if carbonModifiers & UInt32(cmdKey) != 0 { parts.append("\u{2318}") }
+        if carbonModifiers & UInt32(controlKey) != 0 {
+            parts.append("\u{2303}")
+        }
+        if carbonModifiers & UInt32(optionKey) != 0 {
+            parts.append("\u{2325}")
+        }
+        if carbonModifiers & UInt32(shiftKey) != 0 {
+            parts.append("\u{21E7}")
+        }
+        if carbonModifiers & UInt32(cmdKey) != 0 {
+            parts.append("\u{2318}")
+        }
         parts.append(keyName(for: keyCode))
         return parts.joined()
     }
@@ -108,10 +115,18 @@ enum ShortcutFormatter {
     /// typed queries match a combo that only displays as glyphs.
     static func searchableString(keyCode: UInt32, carbonModifiers: UInt32) -> String {
         var parts: [String] = []
-        if carbonModifiers & UInt32(controlKey) != 0 { parts.append("control ctrl 控制") }
-        if carbonModifiers & UInt32(optionKey) != 0 { parts.append("option opt alt 选项 选择") }
-        if carbonModifiers & UInt32(shiftKey) != 0 { parts.append("shift 上档") }
-        if carbonModifiers & UInt32(cmdKey) != 0 { parts.append("command cmd 命令") }
+        if carbonModifiers & UInt32(controlKey) != 0 {
+            parts.append("control ctrl 控制")
+        }
+        if carbonModifiers & UInt32(optionKey) != 0 {
+            parts.append("option opt alt 选项 选择")
+        }
+        if carbonModifiers & UInt32(shiftKey) != 0 {
+            parts.append("shift 上档")
+        }
+        if carbonModifiers & UInt32(cmdKey) != 0 {
+            parts.append("command cmd 命令")
+        }
         parts.append(searchableKeyName(for: keyCode))
         return parts.joined(separator: " ")
     }
@@ -212,14 +227,14 @@ enum ShortcutFormatter {
     }
 
     private static let reservedCombos: [(keyCode: UInt32, modifiers: UInt32)] = [
-        (0x0C, UInt32(cmdKey)),                  // Cmd+Q
-        (0x0D, UInt32(cmdKey)),                  // Cmd+W
-        (0x30, UInt32(cmdKey)),                  // Cmd+Tab
-        (0x31, UInt32(cmdKey)),                  // Cmd+Space
-        (0x04, UInt32(cmdKey)),                  // Cmd+H
-        (0x2E, UInt32(cmdKey)),                  // Cmd+M
-        (0x0C, UInt32(cmdKey | shiftKey)),       // Cmd+Shift+Q
-        (0x35, UInt32(cmdKey | optionKey)),       // Cmd+Opt+Esc
+        (0x0C, UInt32(cmdKey)), // Cmd+Q
+        (0x0D, UInt32(cmdKey)), // Cmd+W
+        (0x30, UInt32(cmdKey)), // Cmd+Tab
+        (0x31, UInt32(cmdKey)), // Cmd+Space
+        (0x04, UInt32(cmdKey)), // Cmd+H
+        (0x2E, UInt32(cmdKey)), // Cmd+M
+        (0x0C, UInt32(cmdKey | shiftKey)), // Cmd+Shift+Q
+        (0x35, UInt32(cmdKey | optionKey)), // Cmd+Opt+Esc
     ]
 
     static func isReserved(keyCode: UInt32, carbonModifiers: UInt32) -> Bool {
@@ -233,19 +248,35 @@ enum ShortcutFormatter {
     /// exist somewhere. Here, next to its opposite number.
     static func modifierFlags(from carbonModifiers: UInt32) -> NSEvent.ModifierFlags {
         var flags: NSEvent.ModifierFlags = []
-        if carbonModifiers & UInt32(cmdKey) != 0 { flags.insert(.command) }
-        if carbonModifiers & UInt32(shiftKey) != 0 { flags.insert(.shift) }
-        if carbonModifiers & UInt32(optionKey) != 0 { flags.insert(.option) }
-        if carbonModifiers & UInt32(controlKey) != 0 { flags.insert(.control) }
+        if carbonModifiers & UInt32(cmdKey) != 0 {
+            flags.insert(.command)
+        }
+        if carbonModifiers & UInt32(shiftKey) != 0 {
+            flags.insert(.shift)
+        }
+        if carbonModifiers & UInt32(optionKey) != 0 {
+            flags.insert(.option)
+        }
+        if carbonModifiers & UInt32(controlKey) != 0 {
+            flags.insert(.control)
+        }
         return flags
     }
 
     static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
         var result: UInt32 = 0
-        if flags.contains(.command) { result |= UInt32(cmdKey) }
-        if flags.contains(.shift) { result |= UInt32(shiftKey) }
-        if flags.contains(.option) { result |= UInt32(optionKey) }
-        if flags.contains(.control) { result |= UInt32(controlKey) }
+        if flags.contains(.command) {
+            result |= UInt32(cmdKey)
+        }
+        if flags.contains(.shift) {
+            result |= UInt32(shiftKey)
+        }
+        if flags.contains(.option) {
+            result |= UInt32(optionKey)
+        }
+        if flags.contains(.control) {
+            result |= UInt32(controlKey)
+        }
         return result
     }
 }

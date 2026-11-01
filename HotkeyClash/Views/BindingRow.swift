@@ -17,7 +17,9 @@ struct BindingRow: View {
     /// a postage stamp.
     @Environment(\.panelTextScale) private var textScale
 
-    private var layer: HotkeyLayer { HotkeyLayer.classify(binding) }
+    private var layer: HotkeyLayer {
+        HotkeyLayer.classify(binding)
+    }
 
     var body: some View {
         HStack(spacing: 10) {

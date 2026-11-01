@@ -1,12 +1,11 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for reading a search query as a key combo (issue #10). The parser has to
 /// be strict: anything it wrongly accepts replaces the normal failed-search state.
 @Suite("Combo lookup", .bug("https://github.com/Wunderlandmedia/HotkeyClash/issues/10"))
 struct ComboLookupTests {
-
     // MARK: - Helpers
 
     private func binding(
@@ -20,8 +19,10 @@ struct ComboLookupTests {
 
     // MARK: - Parsing
 
-    @Test("Spelled-out, plus-joined, and glyph forms all parse to the same combo",
-          arguments: ["opt cmd t", "cmd+option+T", "\u{2325}\u{2318}T", "alt command t"])
+    @Test(
+        "Spelled-out, plus-joined, and glyph forms all parse to the same combo",
+        arguments: ["opt cmd t", "cmd+option+T", "\u{2325}\u{2318}T", "alt command t"]
+    )
     func parsesCommonForms(query: String) throws {
         let combo = try #require(ComboLookup.parse(query))
         #expect(combo.keyCode == 0x11)
@@ -43,8 +44,10 @@ struct ComboLookupTests {
         #expect(ComboLookup.parse("fn e")?.modifiers == .function)
     }
 
-    @Test("Queries that are not a full combo stay plain text searches",
-          arguments: ["t", "cmd", "cmd shift", "cmd safari", "cmd t r", "safari", ""])
+    @Test(
+        "Queries that are not a full combo stay plain text searches",
+        arguments: ["t", "cmd", "cmd shift", "cmd safari", "cmd t r", "safari", ""]
+    )
     func rejectsNonCombos(query: String) {
         #expect(ComboLookup.parse(query) == nil)
     }
@@ -65,7 +68,11 @@ struct ComboLookupTests {
 
     @Test("An unused combo has no owners")
     func freeCombo() {
-        let owners = ComboLookup.owners(keyCode: 0x11, modifiers: [.control], in: [binding(keyCode: 0x11, modifiers: [.command])])
+        let owners = ComboLookup.owners(
+            keyCode: 0x11,
+            modifiers: [.control],
+            in: [binding(keyCode: 0x11, modifiers: [.command])]
+        )
         #expect(owners.isEmpty)
     }
 }

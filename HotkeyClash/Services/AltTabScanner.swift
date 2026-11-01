@@ -11,7 +11,6 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "AltTabS
 /// stored as a Unicode string (e.g. `"⌥Tab"`, `"⌥Space"`), which is enough for us.
 @MainActor
 final class AltTabScanner {
-
     private static let suiteName = "com.lwouis.alt-tab-macos"
     private static let bundleID = "com.lwouis.alt-tab-macos"
 
@@ -38,10 +37,13 @@ final class AltTabScanner {
         for (key, action) in Self.shortcutKeys {
             guard let dict = defaults?.dictionary(forKey: key),
                   let string = dict["string"] as? String,
-                  let parsed = ShortcutSymbolParser.parse(string) else {
+                  let parsed = ShortcutSymbolParser.parse(string)
+            else {
                 continue
             }
-            if key.hasPrefix("nextWindowShortcut") { sawNextWindow = true }
+            if key.hasPrefix("nextWindowShortcut") {
+                sawNextWindow = true
+            }
             bindings.append(binding(keyCode: parsed.keyCode, modifiers: parsed.modifiers, action: action))
         }
 

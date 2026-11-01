@@ -11,7 +11,6 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "InputMe
 /// Prefs are usually small JSON blobs keyed like `startSpeechingKey`.
 @MainActor
 final class InputMethodScanner {
-
     private struct Source {
         let ownerName: String
         let bundleID: String
@@ -101,7 +100,9 @@ final class InputMethodScanner {
             "Library/Containers/\(source.bundleID)/Data/Library/Preferences/\(source.bundleID).plist"
         )
         if let data = try? Data(contentsOf: containerURL),
-           let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] {
+           let plist = try? PropertyListSerialization
+               .propertyList(from: data, options: [], format: nil) as? [String: Any]
+        {
             appendBindings(
                 from: plist,
                 source: source,
@@ -142,17 +143,23 @@ final class InputMethodScanner {
     /// Accepts JSON Data/String blobs used by iFlytek-style prefs, or Unicode shortcut strings.
     private func parseHotKeyValue(_ value: Any) -> [ShortcutSymbolParser.Parsed]? {
         if let string = value as? String {
-            if let parsed = ShortcutSymbolParser.parse(string) { return [parsed] }
+            if let parsed = ShortcutSymbolParser.parse(string) {
+                return [parsed]
+            }
             if let data = string.data(using: .utf8), let fromJSON = parseJSONHotKey(data) {
                 return fromJSON
             }
             return nil
         }
         if let data = value as? Data {
-            if let string = String(data: data, encoding: .utf8) {
-                if let parsed = ShortcutSymbolParser.parse(string) { return [parsed] }
+            if let string = String(data: data, encoding: .utf8),
+               let parsed = ShortcutSymbolParser.parse(string)
+            {
+                return [parsed]
             }
-            if let fromJSON = parseJSONHotKey(data) { return fromJSON }
+            if let fromJSON = parseJSONHotKey(data) {
+                return fromJSON
+            }
             return nil
         }
         if let dict = value as? [String: Any] {
@@ -202,12 +209,21 @@ final class InputMethodScanner {
             default:
                 // Nested form: {"option":{"keyCode":49}}
                 if let nested = rawValue as? [String: Any] {
-                    if ["command", "cmd"].contains(key) { modifiers.insert(.command) }
-                    if key == "shift" { modifiers.insert(.shift) }
-                    if ["option", "opt", "alt"].contains(key) { modifiers.insert(.option) }
-                    if ["control", "ctrl"].contains(key) { modifiers.insert(.control) }
+                    if ["command", "cmd"].contains(key) {
+                        modifiers.insert(.command)
+                    }
+                    if key == "shift" {
+                        modifiers.insert(.shift)
+                    }
+                    if ["option", "opt", "alt"].contains(key) {
+                        modifiers.insert(.option)
+                    }
+                    if ["control", "ctrl"].contains(key) {
+                        modifiers.insert(.control)
+                    }
                     if let n = intValue(nested["keyCode"]) ?? intValue(nested["key_code"]),
-                       let code = UInt16(exactly: n) {
+                       let code = UInt16(exactly: n)
+                    {
                         keyCode = code
                     }
                     if let ch = nested["characters"] as? String ?? nested["character"] as? String {
@@ -221,7 +237,9 @@ final class InputMethodScanner {
             keyCode = mapped
         }
         guard let keyCode else { return nil }
-        if modifiers.isEmpty && keyCode == 0 { return nil }
+        if modifiers.isEmpty, keyCode == 0 {
+            return nil
+        }
         return [ShortcutSymbolParser.Parsed(keyCode: keyCode, modifiers: modifiers)]
     }
 

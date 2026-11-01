@@ -3,7 +3,6 @@ import AppKit
 /// Groups `HotkeyBinding` instances by key combo and identifies conflicts where
 /// two or more bindings claim the same combination.
 enum ConflictDetector {
-
     /// Takes all collected bindings and returns conflicts (groups of 2+ bindings on the same key combo).
     /// Sorted by severity (definite first), then by binding count (more clashes first).
     static func detect(bindings: [HotkeyBinding]) -> [Conflict] {

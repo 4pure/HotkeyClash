@@ -1,15 +1,14 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests that combos are searchable by spelled-out modifier and key names, not
 /// just by the glyphs shown on screen. This is what lets a user type "shift".
 @Suite("Shortcut search text")
 struct ShortcutSearchTests {
-
     private func combo(_ keyCode: UInt16, _ modifiers: NSEvent.ModifierFlags) -> String {
         Conflict(keyCode: keyCode, modifiers: modifiers, bindings: [
-            HotkeyBinding(keyCode: keyCode, modifiers: modifiers, ownerName: "App", action: "Action", source: .menuBar)
+            HotkeyBinding(keyCode: keyCode, modifiers: modifiers, ownerName: "App", action: "Action", source: .menuBar),
         ]).searchableText
     }
 
@@ -36,10 +35,10 @@ struct ShortcutSearchTests {
 
     @Test("Glyph keys get word forms")
     func glyphKeyWords() {
-        #expect(combo(0x31, [.command]).contains("space"))   // Cmd+Space
+        #expect(combo(0x31, [.command]).contains("space")) // Cmd+Space
         #expect(combo(0x31, [.command]).contains("空格"))
         #expect(combo(0x31, [.command]).contains("空格键"))
-        #expect(combo(0x24, [.command]).contains("return"))  // Cmd+Return
+        #expect(combo(0x24, [.command]).contains("return")) // Cmd+Return
         #expect(combo(0x7E, [.control]).contains("up arrow")) // Ctrl+Up
         #expect(combo(0x7E, [.control]).contains("控制"))
     }

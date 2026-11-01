@@ -23,7 +23,6 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "Shortcu
 @MainActor
 @Observable
 final class ShortcutTester {
-
     enum State {
         case idle
         /// Cannot test right now, with the reason in user-facing words.
@@ -144,14 +143,16 @@ final class ShortcutTester {
     /// for. A finished one is left alone, so coming back to that row still shows
     /// what the test found.
     func cancelIfListening() {
-        if case .listening = state { cancel() }
+        if case .listening = state {
+            cancel()
+        }
     }
 
     /// The verdict for a finished test of `conflict`, or nil when no test of this
     /// conflict has produced one. Built here so the callout and the binding list
     /// read the same verdict rather than each deriving their own.
     func verdict(for conflict: Conflict) -> ShortcutTestVerdict? {
-        guard conflictID == conflict.id, case .finished(let result) = state else { return nil }
+        guard conflictID == conflict.id, case let .finished(result) = state else { return nil }
         return ShortcutTestVerdict.evaluate(
             result: result,
             bindings: conflict.bindings,
@@ -172,8 +173,7 @@ final class ShortcutTester {
         countdownTask = Task { [weak self] in
             for remaining in stride(from: Self.listenWindow - 1, through: 0, by: -1) {
                 try? await Task.sleep(for: .seconds(1))
-                guard !Task.isCancelled, let self else { return }
-                guard case .listening = state else { return }
+                guard !Task.isCancelled, let self, case .listening = state else { return }
                 if remaining == 0 {
                     finish(with: nil)
                 } else {
@@ -226,7 +226,8 @@ final class ShortcutTester {
         // The tail may have got here first. If it did, this press already has its
         // answer and the settle delay is only waiting on the app activation.
         if let earlyTail, earlyTail.keyCode == keyCode, earlyTail.modifiers == modifiers,
-           earlyTail.at.duration(to: .now) < Self.tailPairingWindow {
+           earlyTail.at.duration(to: .now) < Self.tailPairingWindow
+        {
             press.reachedTail = true
         }
         earlyTail = nil
@@ -291,9 +292,9 @@ final class ShortcutTester {
     private func appActivated(_ notification: Notification) {
         // Only activations that follow the press count. Handing focus back at the
         // start of the test raises one of these too, and it means nothing.
-        guard var press = pendingPress, press.activatedApp == nil else { return }
-        guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
-        guard app.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
+        guard var press = pendingPress, press.activatedApp == nil,
+              let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+              app.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
         // The app the user was already in coming back to the front is just focus
         // settling, not an app reacting to the shortcut.
         guard app.bundleIdentifier != press.frontmostApp?.bundleID else { return }

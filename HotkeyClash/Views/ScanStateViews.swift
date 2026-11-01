@@ -114,7 +114,9 @@ struct ErrorView: View {
                 .padding(.horizontal, 32)
             if message.contains("辅助功能") || message.lowercased().contains("accessibility") {
                 Button("打开系统设置") {
-                    if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") {
+                    if let url =
+                        URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
+                    {
                         NSWorkspace.shared.open(url)
                     }
                     // Dismiss the panel as System Settings opens, so the user isn't

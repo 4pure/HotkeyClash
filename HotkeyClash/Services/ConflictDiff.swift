@@ -12,7 +12,6 @@ import AppKit
 /// always-on ones); focus-dependent menu overlaps churn every time an app opens
 /// or closes, so counting those as "new" would be noise, not news.
 enum ConflictDiff {
-
     /// Stable cross-scan key for a conflict: keyCode in the low 16 bits, the
     /// normalized modifier rawValue above it.
     static func key(for conflict: Conflict) -> UInt64 {

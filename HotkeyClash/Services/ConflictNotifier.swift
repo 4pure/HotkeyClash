@@ -1,5 +1,5 @@
-import UserNotifications
 import os
+import UserNotifications
 
 private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "ConflictNotifier")
 
@@ -14,7 +14,6 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "Conflic
 /// unbidden at launch.
 @MainActor
 final class ConflictNotifier {
-
     private let center = UNUserNotificationCenter.current()
 
     /// Ask the user to allow notifications. Called when the Settings switch goes on.

@@ -10,7 +10,6 @@ import AppKit
 /// whole point. A confident wrong answer here would be worse than the guess it
 /// was meant to replace.
 nonisolated enum ShortcutTestVerdict: Equatable {
-
     /// How we know an app got the key. Coming to the front is strong evidence;
     /// already being in front is circumstantial, and the copy says so.
     enum Evidence: Equatable {
@@ -85,7 +84,8 @@ nonisolated enum ShortcutTestVerdict: Equatable {
             // Nothing came to the front. A menu shortcut would not make anything
             // appear, so the app that was already there is the next best candidate.
             if let front = result.frontmostApp,
-               let match = bindings.first(where: { $0.source == .menuBar && matches($0, front) }) {
+               let match = bindings.first(where: { $0.source == .menuBar && matches($0, front) })
+            {
                 return .reachedApp(binding: match, evidence: .alreadyFrontmost)
             }
             return .survivedUnclaimed(ruledOut: tapTools)
@@ -96,11 +96,11 @@ nonisolated enum ShortcutTestVerdict: Equatable {
 
     var headline: String {
         switch self {
-        case .swallowedByTap(let candidates):
+        case let .swallowedByTap(candidates):
             candidates.count == 1 ? "\(candidates[0]) 截获了按键" : "事件监听截获了按键"
-        case .reachedApp(let binding, _):
+        case let .reachedApp(binding, _):
             "\(binding.ownerName) 收到了按键"
-        case .unregisteredApp(let name):
+        case let .unregisteredApp(name):
             "\(name) 截获了按键"
         case .survivedUnclaimed:
             "未见明确胜出方"
@@ -113,22 +113,22 @@ nonisolated enum ShortcutTestVerdict: Equatable {
 
     var summary: String {
         switch self {
-        case .swallowedByTap(let candidates):
+        case let .swallowedByTap(candidates):
             swallowedSummary(candidates: candidates)
 
-        case .reachedApp(let binding, .cameToFront):
+        case let .reachedApp(binding, .cameToFront):
             "按下后 \(binding.ownerName) 立即来到前台，且它确实声明占用了此组合键。事件监听层没有吞掉按键，因此在外部观察所能达到的范围内，这已接近确认结果。"
 
-        case .reachedApp(let binding, .alreadyFrontmost):
+        case let .reachedApp(binding, .alreadyFrontmost):
             "没有事件监听截获按键，也没有应用来到前台。\(binding.ownerName) 已在前台，且菜单中有此组合键，因此最可能已触发。macOS 系统快捷键也可能静默截获，这一点系统外无法观测。"
 
-        case .unregisteredApp(let name):
+        case let .unregisteredApp(name):
             "按下后 \(name) 立即来到前台，但上次扫描没有记录它占用此组合键。可能是它在 HotkeyClash 读不到的地方注册了快捷键，也可能只是因其他原因切换到前台。"
 
-        case .survivedUnclaimed(let ruledOut):
+        case let .survivedUnclaimed(ruledOut):
             unclaimedSummary(ruledOut: ruledOut)
 
-        case .rewritten(let expected, let observed, let driverName):
+        case let .rewritten(expected, observed, driverName):
             rewrittenSummary(expected: expected, observed: observed, driverName: driverName)
 
         case .nothingSeen:
@@ -139,13 +139,15 @@ nonisolated enum ShortcutTestVerdict: Equatable {
     /// The binding the observation points at, when it points at exactly one. Used
     /// to mark the row in the list, so it stays nil for every hedged verdict.
     var confirmedBindingID: UUID? {
-        if case .reachedApp(let binding, _) = self { return binding.id }
+        if case let .reachedApp(binding, _) = self {
+            return binding.id
+        }
         return nil
     }
 
     var tone: Tone {
         switch self {
-        case .swallowedByTap(let candidates):
+        case let .swallowedByTap(candidates):
             candidates.count == 1 ? .confirmed : .informative
         case .reachedApp(_, .cameToFront):
             .confirmed
@@ -235,10 +237,10 @@ nonisolated enum ShortcutTestVerdict: Equatable {
 
     private static func joined(_ names: [String]) -> String {
         switch names.count {
-        case 0: return ""
-        case 1: return names[0]
-        case 2: return "\(names[0]) 和 \(names[1])"
-        default: return names.dropLast().joined(separator: "、") + " 和 \(names[names.count - 1])"
+        case 0: ""
+        case 1: names[0]
+        case 2: "\(names[0]) 和 \(names[1])"
+        default: names.dropLast().joined(separator: "、") + " 和 \(names[names.count - 1])"
         }
     }
 }

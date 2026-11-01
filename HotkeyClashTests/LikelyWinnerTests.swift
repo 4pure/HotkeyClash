@@ -1,13 +1,12 @@
 import AppKit
-import Testing
 @testable import HotkeyClash
+import Testing
 
 /// Tests for the likely-winner verdict. The interesting cases are the ones where
 /// it declines to answer: a tie has to stay a tie, because guessing there would
 /// be worse than saying nothing.
 @Suite("Likely winner")
 struct LikelyWinnerTests {
-
     // MARK: - Helpers
 
     private func binding(
@@ -48,7 +47,7 @@ struct LikelyWinnerTests {
         let driver = karabiner()
         let verdict = try #require(LikelyWinner.evaluate([spotlight(), alfred(), driver]))
 
-        guard case .likely(let winner, let layer) = verdict else {
+        guard case let .likely(winner, layer) = verdict else {
             Issue.record("Expected a clear winner, got \(String(describing: verdict))")
             return
         }
@@ -61,7 +60,7 @@ struct LikelyWinnerTests {
     func systemBeatsGlobalHotKey() throws {
         let verdict = try #require(LikelyWinner.evaluate([alfred(), spotlight()]))
 
-        guard case .likely(let winner, let layer) = verdict else {
+        guard case let .likely(winner, layer) = verdict else {
             Issue.record("Expected a clear winner, got \(String(describing: verdict))")
             return
         }
@@ -73,7 +72,7 @@ struct LikelyWinnerTests {
     func eventTapBeatsSystem() throws {
         let verdict = try #require(LikelyWinner.evaluate([spotlight(), skhd()]))
 
-        guard case .likely(let winner, _) = verdict else {
+        guard case let .likely(winner, _) = verdict else {
             Issue.record("Expected a clear winner, got \(String(describing: verdict))")
             return
         }
@@ -85,7 +84,7 @@ struct LikelyWinnerTests {
         let safari = binding(owner: "Safari", bundleID: "com.apple.Safari", source: .menuBar)
         let verdict = try #require(LikelyWinner.evaluate([safari, alfred()]))
 
-        guard case .likely(let winner, _) = verdict else {
+        guard case let .likely(winner, _) = verdict else {
             Issue.record("Expected a clear winner, got \(String(describing: verdict))")
             return
         }
@@ -99,7 +98,7 @@ struct LikelyWinnerTests {
         let btt = binding(owner: "BetterTouchTool", bundleID: "com.hegenberg.BetterTouchTool", source: .configFile)
         let verdict = try #require(LikelyWinner.evaluate([skhd(), btt]))
 
-        guard case .tied(let contenders, let layer) = verdict else {
+        guard case let .tied(contenders, layer) = verdict else {
             Issue.record("Expected a tie, got \(String(describing: verdict))")
             return
         }
@@ -113,7 +112,7 @@ struct LikelyWinnerTests {
         let btt = binding(owner: "BetterTouchTool", bundleID: "com.hegenberg.BetterTouchTool", source: .configFile)
         let verdict = try #require(LikelyWinner.evaluate([skhd(), btt, spotlight(), alfred()]))
 
-        guard case .tied(let contenders, _) = verdict else {
+        guard case let .tied(contenders, _) = verdict else {
             Issue.record("Expected a tie, got \(String(describing: verdict))")
             return
         }
@@ -140,7 +139,10 @@ struct LikelyWinnerTests {
     func summaryConventions() throws {
         let verdicts = [
             LikelyWinner.evaluate([spotlight(), alfred()]),
-            LikelyWinner.evaluate([skhd(), binding(owner: "BetterTouchTool", bundleID: "com.hegenberg.BetterTouchTool", source: .configFile)]),
+            LikelyWinner.evaluate([
+                skhd(),
+                binding(owner: "BetterTouchTool", bundleID: "com.hegenberg.BetterTouchTool", source: .configFile),
+            ]),
             LikelyWinner.evaluate([
                 binding(owner: "Safari", bundleID: "com.apple.Safari", source: .menuBar),
                 binding(owner: "Notes", bundleID: "com.apple.Notes", source: .menuBar),
@@ -157,7 +159,11 @@ struct LikelyWinnerTests {
     @Test("A three way tie lists every contender")
     func threeWayTieCopy() throws {
         let btt = binding(owner: "BetterTouchTool", bundleID: "com.hegenberg.BetterTouchTool", source: .configFile)
-        let km = binding(owner: "Keyboard Maestro", bundleID: "com.stairways.keyboardmaestro.engine", source: .configFile)
+        let km = binding(
+            owner: "Keyboard Maestro",
+            bundleID: "com.stairways.keyboardmaestro.engine",
+            source: .configFile
+        )
         let verdict = try #require(LikelyWinner.evaluate([skhd(), btt, km]))
 
         let summary = verdict.summary
