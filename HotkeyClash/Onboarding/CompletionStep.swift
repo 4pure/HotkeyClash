@@ -47,9 +47,9 @@ struct CompletionStep: View {
                     .font(.headline)
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("点击菜单栏图标打开 HotkeyClash", systemImage: "1.circle")
-                    Label("点击“扫描”查找快捷键冲突", systemImage: "2.circle")
-                    Label("选择一个冲突查看哪些应用互相冲突", systemImage: "3.circle")
+                    Label("在主窗口中点击“扫描”查找冲突", systemImage: "1.circle")
+                    Label("从侧栏选择一个冲突查看详情", systemImage: "2.circle")
+                    Label("也可从菜单栏图标或全局快捷键唤起窗口", systemImage: "3.circle")
                 }
             }
 

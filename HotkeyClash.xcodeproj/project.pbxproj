@@ -351,7 +351,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = HotkeyClash;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_NSAccessibilityUsageDescription = "HotkeyClash 需要辅助功能权限，才能读取运行中应用的键盘快捷键。";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "版权所有 2026 Wunderland Media。GPL-2.0 许可证。";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -385,7 +385,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = HotkeyClash;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
-				INFOPLIST_KEY_LSUIElement = YES;
+				INFOPLIST_KEY_LSUIElement = NO;
 				INFOPLIST_KEY_NSAccessibilityUsageDescription = "HotkeyClash 需要辅助功能权限，才能读取运行中应用的键盘快捷键。";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "版权所有 2026 Wunderland Media。GPL-2.0 许可证。";
 				LD_RUNPATH_SEARCH_PATHS = (

@@ -33,6 +33,6 @@ struct ConflictDetailPane: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color("BrandBackground").opacity(0.5))
+        .background(Color(nsColor: .windowBackgroundColor))
     }
 }

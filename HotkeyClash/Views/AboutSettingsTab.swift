@@ -1,110 +1,102 @@
-import os
 import SwiftUI
 
 struct AboutSettingsTab: View {
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
-                VStack(spacing: 8) {
-                    Image(nsImage: NSApp.applicationIconImage)
-                        .resizable()
-                        .frame(width: 72, height: 72)
-                        .accessibilityHidden(true)
+        Form {
+            Section {
+                HStack {
+                    Spacer()
+                    VStack(spacing: 8) {
+                        Image(nsImage: NSApp.applicationIconImage)
+                            .resizable()
+                            .frame(width: 72, height: 72)
+                            .accessibilityHidden(true)
 
-                    Text("HotkeyClash")
-                        .font(.title2.bold())
+                        Text("HotkeyClash")
+                            .font(.title2.bold())
 
-                    Text(
-                        "版本 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")"
-                    )
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-
-                    Text("找出键盘快捷键互相冲突的地方。")
-                        .font(.subheadline)
+                        Text(
+                            "版本 \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")"
+                        )
+                        .font(.caption)
                         .foregroundStyle(.secondary)
-                }
-                .padding(.top, 4)
 
-                SettingsCard(title: "许可证") {
-                    SettingsRow(showDivider: false) {
-                        Text("GPL-2.0")
+                        Text("找出键盘快捷键互相冲突的地方。")
+                            .font(.subheadline)
                             .foregroundStyle(.secondary)
-                        Spacer()
-                        if let url = URL(string: "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html") {
-                            Link("查看许可证", destination: url)
-                                .font(.caption)
-                        }
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, 8)
+            }
+
+            Section("许可证") {
+                HStack {
+                    Text("GPL-2.0")
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if let url = URL(string: "https://www.gnu.org/licenses/old-licenses/gpl-2.0.html") {
+                        Link("查看许可证", destination: url)
                     }
                 }
+            }
 
-                SettingsCard(title: "Wunderlandmedia 的其他作品") {
-                    SettingsRow {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("QuietClip")
-                                .fontWeight(.medium)
-                            Text("注重隐私的剪贴板管理工具")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if let url = URL(string: "https://quietclip.app") {
-                            Link("网站", destination: url)
-                                .font(.caption)
-                        }
+            Section("Wunderlandmedia 的其他作品") {
+                LabeledContent {
+                    if let url = URL(string: "https://quietclip.app") {
+                        Link("网站", destination: url)
                     }
-                    SettingsRow(showDivider: false) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("WunderType")
-                                .fontWeight(.medium)
-                            Text("面向 macOS 的 AI 文本校正")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        Spacer()
-                        if let url = URL(string: "https://wundertype.com") {
-                            Link("网站", destination: url)
-                                .font(.caption)
-                        }
-                    }
-                }
-
-                SettingsCard(title: "支持开发") {
-                    SettingsRow(showDivider: false) {
-                        Text("HotkeyClash 免费且开源。")
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("QuietClip")
+                        Text("注重隐私的剪贴板管理工具")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        Spacer()
-                        if let url = URL(string: "https://github.com/sponsors/wunderlandmedia") {
-                            Link("GitHub Sponsors", destination: url)
-                                .font(.caption)
-                        }
+                    }
+                }
+
+                LabeledContent {
+                    if let url = URL(string: "https://wundertype.com") {
+                        Link("网站", destination: url)
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("WunderType")
+                        Text("面向 macOS 的 AI 文本校正")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
-            .padding(20)
-        }
-        .safeAreaInset(edge: .bottom) {
-            HStack(spacing: 4) {
-                Text("由")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if let url = URL(string: "https://wunderlandmedia.com") {
-                    Link("Wunderlandmedia", destination: url)
+
+            Section("支持开发") {
+                HStack {
+                    Text("HotkeyClash 免费且开源。")
                         .font(.caption)
-                }
-                Text("制作 ·")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                if let url = URL(string: "https://hotkeyclash.com") {
-                    Link("网站", destination: url)
-                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    Spacer()
+                    if let url = URL(string: "https://github.com/sponsors/wunderlandmedia") {
+                        Link("GitHub Sponsors", destination: url)
+                    }
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
-            .background(Color("BrandBackground"))
+
+            Section {
+                HStack(spacing: 4) {
+                    Text("由")
+                        .foregroundStyle(.secondary)
+                    if let url = URL(string: "https://wunderlandmedia.com") {
+                        Link("Wunderlandmedia", destination: url)
+                    }
+                    Text("制作 ·")
+                        .foregroundStyle(.secondary)
+                    if let url = URL(string: "https://hotkeyclash.com") {
+                        Link("网站", destination: url)
+                    }
+                }
+                .font(.caption)
+            }
         }
-        .background(Color("BrandBackground"))
+        .formStyle(.grouped)
     }
 }

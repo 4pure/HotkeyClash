@@ -12,6 +12,8 @@ final class SettingsManager {
 
     private enum Keys {
         static let launchAtLogin = "launchAtLogin"
+        static let silentLaunch = "silentLaunch"
+        static let closeMinimizesToTray = "closeMinimizesToTray"
         static let scanOnLaunch = "scanOnLaunch"
         static let globalShortcutKeyCode = "globalShortcutKeyCode"
         static let globalShortcutModifiers = "globalShortcutModifiers"
@@ -48,6 +50,8 @@ final class SettingsManager {
         ])
 
         launchAtLogin = defaults.bool(forKey: Keys.launchAtLogin)
+        silentLaunch = defaults.bool(forKey: Keys.silentLaunch)
+        closeMinimizesToTray = defaults.bool(forKey: Keys.closeMinimizesToTray)
         scanOnLaunch = defaults.bool(forKey: Keys.scanOnLaunch)
         globalShortcutKeyCode = UInt32(defaults.integer(forKey: Keys.globalShortcutKeyCode))
         globalShortcutModifiers = UInt32(defaults.integer(forKey: Keys.globalShortcutModifiers))
@@ -78,6 +82,25 @@ final class SettingsManager {
         }
     }
 
+    /// 启动时不弹出主窗口，只留菜单栏托盘；双击托盘或点 Dock 再打开。
+    var silentLaunch: Bool {
+        didSet { defaults.set(silentLaunch, forKey: Keys.silentLaunch) }
+    }
+
+    /// 点主窗口红灯关闭时隐藏到菜单栏托盘，而不是销毁窗口（⌘Q 仍退出）。
+    var closeMinimizesToTray: Bool {
+        didSet { defaults.set(closeMinimizesToTray, forKey: Keys.closeMinimizesToTray) }
+    }
+
+    /// 供关闭拦截器在读取偏好时使用（与实例属性同源）。
+    nonisolated static func isSilentLaunchEnabled(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Keys.silentLaunch)
+    }
+
+    nonisolated static func isCloseMinimizesToTrayEnabled(defaults: UserDefaults = .standard) -> Bool {
+        defaults.bool(forKey: Keys.closeMinimizesToTray)
+    }
+
     var scanOnLaunch: Bool {
         didSet { defaults.set(scanOnLaunch, forKey: Keys.scanOnLaunch) }
     }
@@ -91,7 +114,7 @@ final class SettingsManager {
     }
 
     /// Off means no global shortcut at all, for people who only ever open the
-    /// panel from the menu bar icon (issue #9). A separate flag rather than a
+    /// window from the Dock or menu bar icon. A separate flag rather than a
     /// blanked-out combo, so turning it back on brings back the one they had.
     var globalShortcutEnabled: Bool {
         didSet { defaults.set(globalShortcutEnabled, forKey: Keys.globalShortcutEnabled) }
@@ -135,32 +158,22 @@ final class SettingsManager {
         didSet { defaults.set(notifyOnNewConflicts, forKey: Keys.notifyOnNewConflicts) }
     }
 
-    /// Keep the panel on screen when the user clicks into another app, instead of
-    /// dismissing it the way a popover would.
-    ///
-    /// Off by default, because a menu bar panel that will not go away is a
-    /// surprise. But the panel is a reference you read *while* you go and fix the
-    /// clash in the offending app, and clicking into that app is exactly what made
-    /// it vanish. Pinned, it closes on Escape or on the menu bar icon, and nothing
-    /// else.
+    /// Legacy pin preference from the old floating panel. Kept so existing
+    /// UserDefaults keys remain readable; the main window no longer uses it.
     var keepPanelOpen: Bool {
         didSet { defaults.set(keepPanelOpen, forKey: Keys.keepPanelOpen) }
     }
 
-    /// How large the results panel draws its text. Stored as the raw step, so a
+    /// How large the main window draws its text. Stored as the raw step, so a
     /// missing key reads as 0, which is the default size.
     var panelTextSize: PanelTextSize {
         didSet { defaults.set(panelTextSize.rawValue, forKey: Keys.panelTextSize) }
     }
 
-    // MARK: - Panel position
+    // MARK: - Legacy panel position
 
-    /// Where the user last left the panel, in screen coordinates.
-    ///
-    /// Stored as two doubles rather than an archived point because that survives
-    /// every plist round trip without a coder. Reading back nil means "never
-    /// moved", which the panel treats as "centre me", and so does a saved spot
-    /// that no longer lands on a connected display.
+    /// Former floating-panel origin. Unused by the main window; retained for
+    /// UserDefaults compatibility with older installs.
     var panelOrigin: CGPoint? {
         get {
             guard defaults.bool(forKey: Keys.hasSavedPanelOrigin) else { return nil }

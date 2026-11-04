@@ -5,56 +5,60 @@ import SwiftUI
 private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "AppDelegate")
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+@Observable
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    static private(set) weak var shared: AppDelegate?
+
+    let scanner = ShortcutScanner()
+    private(set) var shortcutTester: ShortcutTester?
+    private(set) var isReady = false
+    private(set) var showOnboarding = false
+
     private var statusBar: StatusBarController!
-    private var settingsWindow: NSWindow?
-    private var onboardingWindow: NSWindow?
-    private let scanner = ShortcutScanner()
     private var scanTask: Task<Void, Never>?
     private var didCompleteSetup = false
     private var workspaceWatcher: WorkspaceWatcher?
     private let conflictNotifier = ConflictNotifier()
-    private var shortcutTester: ShortcutTester!
+    private var activationObserver: NSObjectProtocol?
+    private var windowBecomeKeyObserver: NSObjectProtocol?
+
+    /// 本次会话静默启动：启动阶段把主窗口 orderOut，双击托盘或点 Dock 再显示。
+    private var isSilentLaunchSession = false
+    /// 主窗口已按「关闭时最小化到托盘」收起。
+    private var isHiddenOnClose = false
+    private var closeInterceptor: PrimaryWindowCloseInterceptor!
+
+    /// 最近一个非本应用的前台应用，快捷键实测时用来交还焦点。
+    private(set) var previousApp: NSRunningApplication?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Self.shared = self
+        closeInterceptor = PrimaryWindowCloseInterceptor { [weak self] in
+            self?.hidePrimaryWindowsOnClose()
+        }
+        startTrackingFrontmostApp()
+
         if !SettingsManager.shared.hasCompletedOnboarding {
-            showOnboarding()
+            showOnboarding = true
             return
         }
 
-        completeAppSetup()
-    }
-
-    // MARK: - Onboarding
-
-    private func showOnboarding() {
-        NSApp.activate()
-
-        let onboardingView = OnboardingView { [weak self] in
-            SettingsManager.shared.hasCompletedOnboarding = true
-            self?.onboardingWindow?.close()
-            self?.onboardingWindow = nil
-            self?.completeAppSetup()
+        // 尽早进入静默会话，减少主窗口闪一下。
+        let shouldSilentLaunch = SettingsManager.isSilentLaunchEnabled()
+        if shouldSilentLaunch {
+            beginSilentLaunchSession()
         }
 
-        let controller = NSHostingController(rootView: onboardingView)
-        let window = NSWindow(contentViewController: controller)
-        window.styleMask = [.titled, .closable]
-        window.title = "Welcome to HotkeyClash"
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        onboardingWindow = window
+        completeAppSetup()
+
+        if shouldSilentLaunch {
+            hidePrimaryWindows()
+        }
     }
 
-    /// Closing the onboarding window early (red button) is treated as finishing it,
-    /// so the app still installs its menu bar item instead of running headless.
-    func windowWillClose(_ notification: Notification) {
-        guard notification.object as? NSWindow == onboardingWindow,
-              !SettingsManager.shared.hasCompletedOnboarding else { return }
+    func finishOnboarding() {
         SettingsManager.shared.hasCompletedOnboarding = true
-        onboardingWindow = nil
+        showOnboarding = false
         completeAppSetup()
     }
 
@@ -64,25 +68,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard !didCompleteSetup else { return }
         didCompleteSetup = true
 
-        statusBar = StatusBarController()
+        statusBar = StatusBarController { [weak self] in
+            self?.showMainWindow()
+        }
 
-        // The tester has two dependencies that only live out here: which app the
-        // panel opened over (it hands focus back so the test happens somewhere
-        // realistic), and the panel's click-outside dismissal, which has to stand
-        // down while the user clicks into another app to press the key.
         shortcutTester = ShortcutTester(
-            appToRestore: { [weak self] in self?.statusBar.previousApp },
-            onListeningChanged: { [weak self] isListening in
-                self?.statusBar.setDismissSuspended(isListening)
+            appToRestore: { [weak self] in self?.previousApp },
+            onListeningChanged: { _ in
+                // 主窗口不再因点击外部而关闭，实测时无需挂起 dismiss。
             }
         )
 
-        let contentView = ConflictListView(scanner: scanner, tester: shortcutTester)
-        statusBar.setup(with: contentView)
-
         let settings = SettingsManager.shared
         HotKeyManager.shared.onTrigger = { [weak self] in
-            self?.statusBar.showPopover()
+            self?.showMainWindow()
         }
         if settings.globalShortcutEnabled {
             HotKeyManager.shared.reregister(
@@ -93,46 +92,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(openSettings),
-            name: .openSettings,
-            object: nil
-        )
-
-        NotificationCenter.default.addObserver(
-            self,
             selector: #selector(handleRescan),
             name: .triggerRescan,
             object: nil
         )
 
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleDismissPanel),
-            name: .dismissPanel,
-            object: nil
-        )
-
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handlePanelPinChanged),
-            name: .panelPinChanged,
-            object: nil
-        )
-
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handlePanelTextSizeChanged),
-            name: .panelTextSizeChanged,
-            object: nil
-        )
-
         startWorkspaceWatcher()
 
-        // Scan on launch if enabled and AX permission is granted
         if settings.scanOnLaunch, AccessibilityService.checkPermission() {
             startScan(rescan: false)
         }
 
+        isReady = true
         logger.info("HotkeyClash launched")
     }
 
@@ -140,26 +111,201 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         workspaceWatcher?.stop()
         shortcutTester?.cancel()
         HotKeyManager.shared.unregister()
+        if let activationObserver {
+            NSWorkspace.shared.notificationCenter.removeObserver(activationObserver)
+        }
+        if let windowBecomeKeyObserver {
+            NotificationCenter.default.removeObserver(windowBecomeKeyObserver)
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        // 静默启动 / 关窗到托盘只是 orderOut；不要因为「看不见窗」就退出。
+        if isSilentLaunchSession || isHiddenOnClose { return false }
+        if SettingsManager.isCloseMinimizesToTrayEnabled() { return false }
+        return true
+    }
+
+    func applicationShouldHandleReopen(
+        _ sender: NSApplication,
+        hasVisibleWindows flag: Bool
+    ) -> Bool {
+        showMainWindow()
+        // 已有隐藏主窗时返回 false，避免系统 / SwiftUI 再建一扇。
+        return !hasPrimaryWindow
+    }
+
+    // MARK: - Window
+
+    /// 主窗口打标后挂上关闭拦截，使红灯可走「关闭时最小化到托盘」。
+    func registerPrimaryWindow(_ window: NSWindow) {
+        closeInterceptor.install(on: window)
+    }
+
+    func showMainWindow() {
+        if isSilentLaunchSession {
+            endSilentLaunchSession(showWindows: true)
+            return
+        }
+        if isHiddenOnClose {
+            restoreHiddenWindows()
+            return
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        if let window = NSApp.windows.first(where: { PrimaryWindowRegistrar.isPrimary($0) })
+            ?? NSApp.windows.first(where: { $0.canBecomeMain && !($0 is NSPanel) })
+        {
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+        // WindowGroup 尚未建窗时，打开一个空的新窗场景由系统补齐。
+        NSApp.sendAction(Selector(("newWindowForTab:")), to: nil, from: nil)
+    }
+
+    var isMainWindowVisible: Bool {
+        NSApp.windows.contains { window in
+            window.isVisible && window.canBecomeMain && !(window is NSPanel)
+        }
+    }
+
+    private var hasPrimaryWindow: Bool {
+        NSApp.windows.contains(where: PrimaryWindowRegistrar.isPrimary)
+    }
+
+    private func hidePrimaryWindowsOnClose() {
+        isHiddenOnClose = true
+        hidePrimaryWindows()
+    }
+
+    private func restoreHiddenWindows() {
+        isHiddenOnClose = false
+        if isSilentLaunchSession {
+            endSilentLaunchSession(showWindows: true)
+            return
+        }
+        showPrimaryWindows()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func beginSilentLaunchSession() {
+        isSilentLaunchSession = true
+        hidePrimaryWindows()
+        // SwiftUI WindowGroup 可能稍晚才建窗，短暂拦截成为 key 的主窗口。
+        windowBecomeKeyObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didBecomeKeyNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let self else { return }
+            let window = notification.object as? NSWindow
+            Task { @MainActor in
+                guard self.isSilentLaunchSession else { return }
+                guard let window,
+                      PrimaryWindowRegistrar.isPrimary(window)
+                        || (window.canBecomeMain && !(window is NSPanel))
+                else { return }
+                window.orderOut(nil)
+            }
+        }
+        DispatchQueue.main.async { [weak self] in
+            self?.hidePrimaryWindows()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [weak self] in
+            self?.hidePrimaryWindows()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let self, self.isSilentLaunchSession else { return }
+            self.hidePrimaryWindows()
+            if let observer = self.windowBecomeKeyObserver {
+                NotificationCenter.default.removeObserver(observer)
+                self.windowBecomeKeyObserver = nil
+            }
+        }
+    }
+
+    private func endSilentLaunchSession(showWindows: Bool) {
+        isSilentLaunchSession = false
+        isHiddenOnClose = false
+        if let observer = windowBecomeKeyObserver {
+            NotificationCenter.default.removeObserver(observer)
+            windowBecomeKeyObserver = nil
+        }
+        guard showWindows else { return }
+        showPrimaryWindows()
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    private func hidePrimaryWindows() {
+        for window in NSApp.windows {
+            if PrimaryWindowRegistrar.isPrimary(window) {
+                window.orderOut(nil)
+                continue
+            }
+            // 主窗标记可能尚未写上：先藏可成为主窗口的 titled 窗，避免开机闪一下。
+            guard window.canBecomeMain,
+                  window.styleMask.contains(.titled),
+                  !(window is NSPanel)
+            else { continue }
+            window.orderOut(nil)
+        }
+    }
+
+    private func showPrimaryWindows() {
+        let primaries = NSApp.windows.filter(PrimaryWindowRegistrar.isPrimary)
+        if primaries.isEmpty {
+            if let fallback = NSApp.windows.first(where: { $0.canBecomeMain && !($0 is NSPanel) }) {
+                fallback.makeKeyAndOrderFront(nil)
+                return
+            }
+            NSApp.sendAction(Selector(("newWindowForTab:")), to: nil, from: nil)
+            return
+        }
+        for (index, window) in primaries.enumerated() {
+            if index == 0 {
+                window.makeKeyAndOrderFront(nil)
+            } else {
+                window.close()
+            }
+        }
+    }
+
+    // MARK: - Frontmost tracking
+
+    private func startTrackingFrontmostApp() {
+        let center = NSWorkspace.shared.notificationCenter
+        activationObserver = center.addObserver(
+            forName: NSWorkspace.didActivateApplicationNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] notification in
+            guard let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey]
+                as? NSRunningApplication
+            else { return }
+            guard app.bundleIdentifier != Bundle.main.bundleIdentifier else { return }
+            let captured = self
+            Task { @MainActor in
+                captured?.previousApp = app
+            }
+        }
+        if let front = NSWorkspace.shared.frontmostApplication,
+           front.bundleIdentifier != Bundle.main.bundleIdentifier
+        {
+            previousApp = front
+        }
     }
 
     // MARK: - Auto rescan
 
-    /// Keeps the results honest as apps come and go. The watcher notices the churn;
-    /// the conditions below decide whether acting on it is welcome.
     private func startWorkspaceWatcher() {
         let watcher = WorkspaceWatcher(
             shouldRescan: { [weak self] in
                 guard let self, SettingsManager.shared.autoRescanOnAppChange else { return false }
-                // A scan that cannot read app menus would come back with less than
-                // the results already on screen, which is worse than being stale.
                 guard AccessibilityService.checkPermission() else { return false }
-                // Never rebuild the list out from under someone reading it. A
-                // pinned panel is the exception: it can sit there for hours, so
-                // refusing to scan would leave it permanently stale. Once the user
-                // has switched to another app they are not reading it, and a fresh
-                // list is worth more than a frozen one.
-                guard statusBar.isPanelVisible else { return true }
-                return SettingsManager.shared.keepPanelOpen && !NSApp.isActive
+                // 用户正在看主窗口时不要刷列表；切到别的应用后可以刷新。
+                if self.isMainWindowVisible, NSApp.isActive {
+                    return false
+                }
+                return true
             },
             onRescan: { [weak self] in
                 self?.startScan(rescan: true, notifyOnNewConflicts: true)
@@ -169,54 +315,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         workspaceWatcher = watcher
     }
 
-    @objc private func openSettings() {
-        if let window = settingsWindow {
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate()
-            return
-        }
-
-        // Size the window to SettingsView's fixed content via the hosting
-        // controller so the window frame matches the SwiftUI content exactly.
-        let controller = NSHostingController(rootView: SettingsView())
-        let window = NSWindow(contentViewController: controller)
-        window.styleMask = [.titled, .closable]
-        window.title = "HotkeyClash Settings"
-        window.isReleasedWhenClosed = false
-        window.center()
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate()
-        settingsWindow = window
-    }
-
     @objc private func handleRescan() {
         startScan(rescan: true)
     }
 
-    @objc private func handleDismissPanel() {
-        statusBar.hidePopover()
-    }
-
-    @objc private func handlePanelPinChanged() {
-        statusBar.refreshDismissBehavior()
-    }
-
-    @objc private func handlePanelTextSizeChanged() {
-        statusBar.refreshTextSize()
-    }
-
-    /// Runs a scan and then refreshes the menu bar badge, queueing behind any scan
-    /// already in flight.
-    ///
-    /// This used to cancel the previous task and start a fresh one, which quietly
-    /// did the wrong thing. Cancellation is cooperative and the scan body never
-    /// checks for it, so the old scan kept running regardless; the replacement then
-    /// found the scanner busy, returned immediately without scanning, and updated
-    /// the badge from the stale counts. Rare when the only trigger was an impatient
-    /// double click, but the auto rescan makes app churn a trigger too. Waiting for
-    /// the previous task means every request produces a real scan and a badge that
-    /// matches it. Nothing can pile up here: the Rescan button is off screen while
-    /// a scan runs, and the watcher debounces before it asks.
+    /// 串行执行扫描请求，避免并发扫描导致徽章与结果不一致。
     private func startScan(rescan: Bool, notifyOnNewConflicts: Bool = false) {
         let previous = scanTask
         scanTask = Task { [weak self] in
@@ -227,16 +330,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             } else {
                 await scanner.scan()
             }
-            // The badge counts always-on clashes; focus-dependent menu overlaps are
-            // not real conflicts and would only inflate the number with noise.
             statusBar.updateBadge(count: scanner.realConflictCount)
 
-            // Only the background auto rescan notifies, and only about conflicts that
-            // are actually new. If the user opened the panel while the scan ran they
-            // can see the change for themselves, so there is nothing to announce.
             if notifyOnNewConflicts,
                SettingsManager.shared.notifyOnNewConflicts,
-               !statusBar.isPanelVisible,
+               !(isMainWindowVisible && NSApp.isActive),
                !scanner.newConflicts.isEmpty
             {
                 conflictNotifier.notify(newConflicts: scanner.newConflicts)

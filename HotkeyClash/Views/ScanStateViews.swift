@@ -99,6 +99,10 @@ struct ErrorView: View {
     let message: String
     let onRetry: () -> Void
 
+    private var isAccessibilityError: Bool {
+        message.contains("辅助功能") || message.lowercased().contains("accessibility")
+    }
+
     var body: some View {
         VStack(spacing: 16) {
             Spacer()
@@ -112,17 +116,13 @@ struct ErrorView: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 32)
-            if message.contains("辅助功能") || message.lowercased().contains("accessibility") {
+            if isAccessibilityError {
                 Button("打开系统设置") {
                     if let url =
                         URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
                     {
                         NSWorkspace.shared.open(url)
                     }
-                    // Dismiss the panel as System Settings opens, so the user isn't
-                    // left staring at the permission screen behind it. They reopen
-                    // from the menu bar and scan once access is granted.
-                    NotificationCenter.default.post(name: .dismissPanel, object: nil)
                 }
                 .buttonStyle(.borderedProminent)
             } else {
@@ -132,5 +132,15 @@ struct ErrorView: View {
             Spacer()
         }
         .padding()
+        .task(id: message) {
+            guard isAccessibilityError else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                if AccessibilityService.checkPermission() {
+                    NotificationCenter.default.post(name: .triggerRescan, object: nil)
+                    return
+                }
+            }
+        }
     }
 }

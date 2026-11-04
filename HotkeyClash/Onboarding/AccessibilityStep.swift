@@ -35,12 +35,12 @@ struct AccessibilityStep: View {
             .padding(20)
             .background(
                 RoundedRectangle(cornerRadius: 12)
-                    .fill(Color("BrandBackground"))
-            )
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(Color("BrandBorder"), lineWidth: 1)
-            )
+                    .fill(Color(nsColor: .controlBackgroundColor))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .strokeBorder(Color.secondary.opacity(0.25), lineWidth: 1)
+                )
             .padding(.horizontal, 40)
 
             Spacer()

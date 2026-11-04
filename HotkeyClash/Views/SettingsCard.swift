@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// 分组卡片容器；新设置页已改用 Form，保留给仍需卡片布局的界面复用。
 struct SettingsCard<Content: View>: View {
     let title: String
     @ViewBuilder let content: Content
@@ -15,11 +16,11 @@ struct SettingsCard<Content: View>: View {
             VStack(spacing: 0) {
                 content
             }
-            .background(.background)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            .background(Color(nsColor: .controlBackgroundColor))
+            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .stroke(Color("BrandBorder"), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .strokeBorder(Color.secondary.opacity(0.2), lineWidth: 1)
             )
         }
     }

@@ -176,7 +176,7 @@ final class ShortcutScanner {
         state = .completed
         logger
             .info(
-                "Scan complete: \(allBindings.count) bindings, \(conflicts.count) conflicts in \(String(format: "%.1f", scanDuration))s"
+                "Scan complete: \(self.allBindings.count) bindings, \(self.conflicts.count) conflicts in \(String(format: "%.1f", self.scanDuration))s"
             )
     }
 }
