@@ -29,6 +29,18 @@ cd HotkeyClash
 xcodebuild -scheme HotkeyClash -configuration Release build
 ```
 
+### 打 DMG（带版本号 / 分架构）
+
+默认打 Universal；需要单架构时传 `arm` 或 `intel`：
+
+```bash
+./scripts/package-dmg.sh            # installers/HotkeyClash-<VERSION>-universal.dmg
+./scripts/package-dmg.sh arm        # installers/HotkeyClash-<VERSION>-arm.dmg
+./scripts/package-dmg.sh intel      # installers/HotkeyClash-<VERSION>-intel.dmg
+```
+
+正式公证发版仍用 `./scripts/build-release.sh`。
+
 首次使用请在「系统设置 → 隐私与安全性 → 辅助功能」中允许 HotkeyClash，以便扫描应用菜单快捷键。配置文件与系统快捷键无需该权限。
 
 ## 扫描来源

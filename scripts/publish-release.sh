@@ -19,7 +19,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 PROJECT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 APP_NAME="HotkeyClash"
-OUTPUT_DIR="$PROJECT_DIR/build/release"
+OUTPUT_DIR="$PROJECT_DIR/installers"
 
 DRAFT=true
 VERSION=""
@@ -45,7 +45,7 @@ while [[ $# -gt 0 ]]; do
             echo "Usage: $0 [--version X.Y.Z] [--publish] [--notes-file FILE]"
             echo ""
             echo "Options:"
-            echo "  --version X.Y.Z    Release version (default: inferred from build/release/*.dmg)"
+            echo "  --version X.Y.Z    Release version (default: inferred from installers/*.dmg)"
             echo "  --publish          Publish immediately (default: create a draft to review)"
             echo "  --notes-file FILE   Use FILE for release notes (default: auto-generate from commits)"
             exit 0

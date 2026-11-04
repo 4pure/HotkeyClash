@@ -10,6 +10,7 @@ docs/
 # Xcode
 build/
 DerivedData/
+dist/
 *.xcuserdata
 *.xcworkspace/xcuserdata/
 xcuserdata/
@@ -31,3 +32,4 @@ generate_*
 .DS_Store
 *.swp
 *~
+installers/
