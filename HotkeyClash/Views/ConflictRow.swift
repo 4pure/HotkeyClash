@@ -1,70 +1,70 @@
 import SwiftUI
 
 struct ConflictRow: View {
-    let conflict: Conflict
+  let conflict: Conflict
 
-    var body: some View {
-        HStack(spacing: 8) {
-            Text(conflict.displayString)
-                .scaledFont(.body, weight: .medium, design: .monospaced)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 3)
-                .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
+  var body: some View {
+    HStack(spacing: 8) {
+      Text(conflict.displayString)
+        .scaledFont(.body, weight: .medium, design: .monospaced)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 3)
+        .background(.secondary.opacity(0.12), in: RoundedRectangle(cornerRadius: 5))
 
-            Text(clashDescription)
-                .scaledFont(.callout)
-                .foregroundStyle(.primary)
-                .lineLimit(1)
+      Text(clashDescription)
+        .scaledFont(.callout)
+        .foregroundStyle(.primary)
+        .lineLimit(1)
 
-            Spacer()
+      Spacer()
 
-            // Shape differs by severity so it reads without relying on color alone.
-            Image(systemName: conflict.severity.symbolName)
-                .scaledFont(size: 11)
-                .foregroundStyle(conflict.severity.tint)
-        }
-        .padding(.vertical, 7)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            "\(conflict.displayString), \(conflict.severity.accessibilityDescription), \(clashDescription)"
-        )
+      // Shape differs by severity so it reads without relying on color alone.
+      Image(systemName: conflict.severity.symbolName)
+        .scaledFont(size: 11)
+        .foregroundStyle(conflict.severity.tint)
     }
+    .padding(.vertical, 7)
+    .contentShape(Rectangle())
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(
+      "\(conflict.displayString), \(conflict.severity.accessibilityDescription), \(clashDescription)"
+    )
+  }
 
-    private var clashDescription: String {
-        let unique = Set(conflict.bindings.map(\.ownerName))
-        if unique.count == 2 {
-            let sorted = unique.sorted()
-            return "\(sorted[0]) 与 \(sorted[1])"
-        }
-        // One app can claim the same combo twice (two menu items, or a tool with
-        // duplicate rules), so the count really can be 1 here.
-        return "\(unique.count) 个应用"
+  private var clashDescription: String {
+    let unique = Set(conflict.bindings.map(\.ownerName))
+    if unique.count == 2 {
+      let sorted = unique.sorted()
+      return "\(sorted[0]) 与 \(sorted[1])"
     }
+    // One app can claim the same combo twice (two menu items, or a tool with
+    // duplicate rules), so the count really can be 1 here.
+    return "\(unique.count) 个应用"
+  }
 }
 
 extension Conflict.Severity {
-    /// Accent color. Centralized so the sidebar and detail pane never disagree.
-    var tint: Color {
-        switch self {
-        case .definite: .red
-        case .potential: .orange
-        }
+  /// Accent color. Centralized so the sidebar and detail pane never disagree.
+  var tint: Color {
+    switch self {
+    case .definite: .red
+    case .potential: .orange
     }
+  }
 
-    /// SF Symbol whose shape (not just color) distinguishes the severity.
-    var symbolName: String {
-        switch self {
-        case .definite: "exclamationmark.circle.fill"
-        case .potential: "circle.fill"
-        }
+  /// SF Symbol whose shape (not just color) distinguishes the severity.
+  var symbolName: String {
+    switch self {
+    case .definite: "exclamationmark.circle.fill"
+    case .potential: "circle.fill"
     }
+  }
 
-    /// Spoken description for VoiceOver.
-    var accessibilityDescription: String {
-        switch self {
-        case .definite: "确定冲突"
-        case .potential: "潜在冲突"
-        }
+  /// Spoken description for VoiceOver.
+  var accessibilityDescription: String {
+    switch self {
+    case .definite: "确定冲突"
+    case .potential: "潜在冲突"
     }
+  }
 }
