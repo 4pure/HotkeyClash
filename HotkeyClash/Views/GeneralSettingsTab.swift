@@ -86,24 +86,27 @@ struct GeneralSettingsTab: View {
       }
 
       Section("辅助功能") {
-        if hasAccessibility {
-          Label("已授予辅助功能权限", systemImage: "checkmark.circle.fill")
-            .foregroundStyle(.green)
-        } else {
-          Label("需要辅助功能权限", systemImage: "exclamationmark.triangle.fill")
-            .foregroundStyle(.orange)
-          Text("HotkeyClash 需要辅助功能权限，才能读取运行中应用的菜单栏快捷键。")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-          Text("系统设置 > 隐私与安全性 > 辅助功能 > 启用 HotkeyClash")
-            .font(.caption)
-            .foregroundStyle(.secondary)
-          Button("打开系统设置") {
-            if let url = URL(
-              string:
-                "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"
-            ) {
-              NSWorkspace.shared.open(url)
+        HStack(alignment: .center, spacing: 12) {
+          VStack(alignment: .leading, spacing: 4) {
+            if hasAccessibility {
+              Label("已授予辅助功能权限", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+            } else {
+              Label("需要辅助功能权限", systemImage: "exclamationmark.triangle.fill")
+                .foregroundStyle(.orange)
+              Text("HotkeyClash 需要辅助功能权限，才能读取运行中应用的菜单栏快捷键。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+          }
+          Spacer(minLength: 8)
+          if !hasAccessibility {
+            Button("请求权限") {
+              AccessibilityService.requestPermission()
+              hasAccessibility = AccessibilityService.checkPermission()
+              if hasAccessibility {
+                NotificationCenter.default.post(name: .triggerRescan, object: nil)
+              }
             }
           }
         }
@@ -115,7 +118,11 @@ struct GeneralSettingsTab: View {
     }
     .formStyle(.grouped)
     .onAppear {
-      hasAccessibility = AccessibilityService.checkPermission()
+      refreshAccessibility()
+    }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
+    { _ in
+      refreshAccessibility()
     }
     .task {
       guard !hasAccessibility else { return }
@@ -126,10 +133,20 @@ struct GeneralSettingsTab: View {
           hasAccessibility = granted
         }
         if granted {
-          // 用户在系统设置里刚打开权限时立刻重扫，避免还要手动点「重新扫描」。
+          // 用户在系统弹窗里刚打开权限时立刻重扫，避免还要手动点「重新扫描」。
           NotificationCenter.default.post(name: .triggerRescan, object: nil)
           break
         }
+      }
+    }
+  }
+
+  private func refreshAccessibility() {
+    let granted = AccessibilityService.checkPermission()
+    if granted != hasAccessibility {
+      hasAccessibility = granted
+      if granted {
+        NotificationCenter.default.post(name: .triggerRescan, object: nil)
       }
     }
   }

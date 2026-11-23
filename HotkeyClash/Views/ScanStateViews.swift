@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 // The four "what should the panel show right now" states, grouped together since
@@ -93,9 +94,7 @@ struct EmptyResultsView: View {
 
 // MARK: - Error
 
-/// Something went wrong, usually a missing Accessibility grant. When that's the
-/// case we send the user straight to the right System Settings pane rather than
-/// making them hunt for it.
+/// Something went wrong, usually a missing Accessibility grant.
 struct ErrorView: View {
   let message: String
   let onRetry: () -> Void
@@ -118,13 +117,10 @@ struct ErrorView: View {
         .multilineTextAlignment(.center)
         .padding(.horizontal, 32)
       if isAccessibilityError {
-        Button("打开系统设置") {
-          if let url =
-            URL(
-              string:
-                "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
-          {
-            NSWorkspace.shared.open(url)
+        Button("请求辅助功能权限") {
+          AccessibilityService.requestPermission()
+          if AccessibilityService.checkPermission() {
+            NotificationCenter.default.post(name: .triggerRescan, object: nil)
           }
         }
         .buttonStyle(.borderedProminent)
@@ -135,6 +131,11 @@ struct ErrorView: View {
       Spacer()
     }
     .padding()
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification))
+    { _ in
+      guard isAccessibilityError, AccessibilityService.checkPermission() else { return }
+      NotificationCenter.default.post(name: .triggerRescan, object: nil)
+    }
     .task(id: message) {
       guard isAccessibilityError else { return }
       while !Task.isCancelled {

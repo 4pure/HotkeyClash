@@ -29,7 +29,7 @@ struct AccessibilityStep: View {
 
       VStack(alignment: .leading, spacing: 12) {
         AccessibilityStepRow(number: 1, text: "点击下方的“授予权限”")
-        AccessibilityStepRow(number: 2, text: "在打开的列表中打开 HotkeyClash")
+        AccessibilityStepRow(number: 2, text: "在系统授权对话框中允许 HotkeyClash")
         AccessibilityStepRow(number: 3, text: "回到此处继续")
       }
       .padding(20)
@@ -91,11 +91,7 @@ struct AccessibilityStep: View {
 
   private func requestAccess() {
     AccessibilityService.requestPermission()
-    if let url = URL(
-      string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")
-    {
-      NSWorkspace.shared.open(url)
-    }
+    granted = AccessibilityService.checkPermission()
   }
 }
 
