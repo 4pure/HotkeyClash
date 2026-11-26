@@ -34,9 +34,9 @@ xcodebuild -scheme HotkeyClash -configuration Release build
 默认打 Universal；需要单架构时传 `arm` 或 `intel`：
 
 ```bash
-./scripts/package-dmg.sh            # installers/HotkeyClash-<VERSION>-universal.dmg
-./scripts/package-dmg.sh arm        # installers/HotkeyClash-<VERSION>-arm.dmg
-./scripts/package-dmg.sh intel      # installers/HotkeyClash-<VERSION>-intel.dmg
+./scripts/package.sh            # installers/HotkeyClash-<VERSION>-universal.dmg
+./scripts/package.sh arm        # installers/HotkeyClash-<VERSION>-arm.dmg
+./scripts/package.sh intel      # installers/HotkeyClash-<VERSION>-intel.dmg
 ```
 
 正式公证发版仍用 `./scripts/build-release.sh`。
