@@ -19,90 +19,90 @@ private let logger = Logger(subsystem: "com.hotkeyclash.app", category: "Workspa
 /// stale on screen is a far smaller sin than that.
 @MainActor
 final class WorkspaceWatcher {
-  /// How long the app churn has to settle before we scan. Long enough to absorb
-  /// a login stampede, short enough that quitting one app feels answered.
-  private static let debounce = Duration.seconds(4)
+    /// How long the app churn has to settle before we scan. Long enough to absorb
+    /// a login stampede, short enough that quitting one app feels answered.
+    private static let debounce = Duration.seconds(4)
 
-  private var observers: [NSObjectProtocol] = []
-  private var debounceTask: Task<Void, Never>?
+    private var observers: [NSObjectProtocol] = []
+    private var debounceTask: Task<Void, Never>?
 
-  /// Asked before each scan; returning false skips it. The delegate owns the
-  /// reasons (setting turned off, no permission, panel open), so this type stays
-  /// about noticing change rather than about policy.
-  private let shouldRescan: () -> Bool
-  private let onRescan: () -> Void
+    /// Asked before each scan; returning false skips it. The delegate owns the
+    /// reasons (setting turned off, no permission, panel open), so this type stays
+    /// about noticing change rather than about policy.
+    private let shouldRescan: () -> Bool
+    private let onRescan: () -> Void
 
-  init(shouldRescan: @escaping () -> Bool, onRescan: @escaping () -> Void) {
-    self.shouldRescan = shouldRescan
-    self.onRescan = onRescan
-  }
-
-  deinit {
-    // Cannot hop to the main actor from deinit, and the center is safe to talk
-    // to from anywhere, so remove the observers directly.
-    let center = NSWorkspace.shared.notificationCenter
-    for observer in observers {
-      center.removeObserver(observer)
+    init(shouldRescan: @escaping () -> Bool, onRescan: @escaping () -> Void) {
+        self.shouldRescan = shouldRescan
+        self.onRescan = onRescan
     }
-  }
 
-  func start() {
-    guard observers.isEmpty else { return }
-
-    let center = NSWorkspace.shared.notificationCenter
-    for name in [
-      NSWorkspace.didLaunchApplicationNotification,
-      NSWorkspace.didTerminateApplicationNotification,
-    ] {
-      let observer = center.addObserver(
-        forName: name,
-        object: nil,
-        queue: .main
-      ) { [weak self] notification in
-        // The closure is delivered on the main queue, but that is a queue
-        // guarantee and not an actor one, so hop explicitly.
-        MainActor.assumeIsolated {
-          self?.appSetChanged(notification)
+    deinit {
+        // Cannot hop to the main actor from deinit, and the center is safe to talk
+        // to from anywhere, so remove the observers directly.
+        let center = NSWorkspace.shared.notificationCenter
+        for observer in observers {
+            center.removeObserver(observer)
         }
-      }
-      observers.append(observer)
-    }
-    logger.debug("Watching for app launches and quits")
-  }
-
-  func stop() {
-    debounceTask?.cancel()
-    debounceTask = nil
-
-    let center = NSWorkspace.shared.notificationCenter
-    for observer in observers {
-      center.removeObserver(observer)
-    }
-    observers.removeAll()
-  }
-
-  // MARK: - Reacting
-
-  private func appSetChanged(_ notification: Notification) {
-    // Our own launch is not news, and reacting to it would race the scan that
-    // scanOnLaunch already kicked off.
-    if let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey]
-      as? NSRunningApplication,
-      app.bundleIdentifier == Bundle.main.bundleIdentifier
-    {
-      return
     }
 
-    debounceTask?.cancel()
-    debounceTask = Task { [weak self] in
-      try? await Task.sleep(for: Self.debounce)
-      guard !Task.isCancelled, let self else { return }
-      guard shouldRescan() else {
-        logger.debug("Skipping auto rescan: conditions not met")
-        return
-      }
-      logger.info("App set changed, rescanning")
-      onRescan()
+    func start() {
+        guard observers.isEmpty else { return }
+
+        let center = NSWorkspace.shared.notificationCenter
+        for name in [
+            NSWorkspace.didLaunchApplicationNotification,
+            NSWorkspace.didTerminateApplicationNotification,
+        ] {
+            let observer = center.addObserver(
+                forName: name,
+                object: nil,
+                queue: .main
+            ) { [weak self] notification in
+                // The closure is delivered on the main queue, but that is a queue
+                // guarantee and not an actor one, so hop explicitly.
+                MainActor.assumeIsolated {
+                    self?.appSetChanged(notification)
+                }
+            }
+            observers.append(observer)
+        }
+        logger.debug("Watching for app launches and quits")
     }
-  }
+
+    func stop() {
+        debounceTask?.cancel()
+        debounceTask = nil
+
+        let center = NSWorkspace.shared.notificationCenter
+        for observer in observers {
+            center.removeObserver(observer)
+        }
+        observers.removeAll()
+    }
+
+    // MARK: - Reacting
+
+    private func appSetChanged(_ notification: Notification) {
+        // Our own launch is not news, and reacting to it would race the scan that
+        // scanOnLaunch already kicked off.
+        if let app = notification.userInfo?[NSWorkspace.applicationUserInfoKey]
+            as? NSRunningApplication,
+           app.bundleIdentifier == Bundle.main.bundleIdentifier
+        {
+            return
+        }
+
+        debounceTask?.cancel()
+        debounceTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.debounce)
+            guard !Task.isCancelled, let self else { return }
+            guard shouldRescan() else {
+                logger.debug("Skipping auto rescan: conditions not met")
+                return
+            }
+            logger.info("App set changed, rescanning")
+            onRescan()
+        }
+    }
 }

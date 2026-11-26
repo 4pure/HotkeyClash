@@ -6,53 +6,53 @@ import SwiftUI
 /// reasoning is what makes the guess trustworthy. When the layers tie we say
 /// that plainly instead of inventing a winner.
 struct LikelyWinnerCallout: View {
-  let verdict: LikelyWinner
+    let verdict: LikelyWinner
 
-  var body: some View {
-    HStack(alignment: .top, spacing: 8) {
-      Image(systemName: iconName)
-        .scaledFont(.callout)
-        .foregroundStyle(tint)
-        .padding(.top, 1)
+    var body: some View {
+        HStack(alignment: .top, spacing: 8) {
+            Image(systemName: iconName)
+                .scaledFont(.callout)
+                .foregroundStyle(tint)
+                .padding(.top, 1)
 
-      VStack(alignment: .leading, spacing: 3) {
-        Text(headline)
-          .scaledFont(.callout, weight: .semibold)
-          .foregroundStyle(tint)
+            VStack(alignment: .leading, spacing: 3) {
+                Text(headline)
+                    .scaledFont(.callout, weight: .semibold)
+                    .foregroundStyle(tint)
 
-        Text(verdict.summary)
-          .scaledFont(.callout)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
+                Text(verdict.summary)
+                    .scaledFont(.callout)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
 
-      Spacer(minLength: 0)
+            Spacer(minLength: 0)
+        }
+        .padding(10)
+        .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
     }
-    .padding(10)
-    .background(tint.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
-  }
 
-  private var headline: String {
-    switch verdict {
-    case .likely: "可能胜出"
-    case .tied: "难分高下"
-    case .focusDependent: "互不竞争"
+    private var headline: String {
+        switch verdict {
+        case .likely: "可能胜出"
+        case .tied: "难分高下"
+        case .focusDependent: "互不竞争"
+        }
     }
-  }
 
-  private var iconName: String {
-    switch verdict {
-    case .likely: "checkmark.seal"
-    case .tied: "questionmark.circle"
-    case .focusDependent: "hand.raised"
+    private var iconName: String {
+        switch verdict {
+        case .likely: "checkmark.seal"
+        case .tied: "questionmark.circle"
+        case .focusDependent: "hand.raised"
+        }
     }
-  }
 
-  private var tint: Color {
-    switch verdict {
-    case .likely: .green
-    case .tied: .orange
-    case .focusDependent: .secondary
+    private var tint: Color {
+        switch verdict {
+        case .likely: .green
+        case .tied: .orange
+        case .focusDependent: .secondary
+        }
     }
-  }
 }
