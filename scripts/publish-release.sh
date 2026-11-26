@@ -57,8 +57,36 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-log() { echo "==> $1"; }
+section() {
+    echo
+    echo "======== $* ========"
+    echo
+}
+
+print_build_result() {
+    local out_dir="$1"
+    local artifact="$2"
+    echo
+    echo "产物目录：${out_dir}"
+    echo "可执行文件：${artifact}"
+    echo
+}
+
 fail() { echo "Error: $1" >&2; exit 1; }
+
+# draft: verify → git preflight → tag → gh release (4)
+# publish: + update homebrew tap (5)
+if $DRAFT; then
+    STEPS=4
+else
+    STEPS=5
+fi
+STEP=0
+
+next_section() {
+    STEP=$((STEP + 1))
+    section "[$STEP/$STEPS] $*"
+}
 
 # --- Tooling ---
 
@@ -82,24 +110,19 @@ DMG="$OUTPUT_DIR/$APP_NAME-$VERSION.dmg"
 ZIP="$OUTPUT_DIR/$APP_NAME-$VERSION.zip"
 SUMS="$OUTPUT_DIR/SHA256SUMS.txt"
 
-log "Preparing release $TAG"
-
-# --- Artifacts present ---
+next_section "verify artifacts"
 
 for f in "$DMG" "$ZIP" "$SUMS"; do
     [[ -f "$f" ]] || fail "Missing artifact: $f. Run ./scripts/build-release.sh first."
 done
 
-# --- Verify notarization ---
-
-log "Verifying notarization..."
 xcrun stapler validate "$DMG" >/dev/null 2>&1 \
     || fail "DMG is not notarized/stapled: $DMG. Build without --skip-notarize."
 if ! spctl -a -t open --context context:primary-signature "$DMG" >/dev/null 2>&1; then
     echo "Warning: Gatekeeper assessment of the DMG was inconclusive (continuing)."
 fi
 
-# --- Git preflight ---
+next_section "git preflight"
 
 cd "$PROJECT_DIR"
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || fail "Not a git repository."
@@ -115,17 +138,14 @@ if [[ -n "$(git log "origin/$branch..HEAD" --oneline 2>/dev/null)" ]]; then
     fail "Local $branch has unpushed commits. Push them first: git push"
 fi
 
-# --- Tag ---
+next_section "tag and push $TAG"
 
 if git rev-parse "$TAG" >/dev/null 2>&1; then
     echo "Tag $TAG already exists locally; reusing it."
 else
-    log "Creating tag $TAG"
     git tag -a "$TAG" -m "$APP_NAME $VERSION"
 fi
 git push origin "$TAG"
-
-# --- Notes ---
 
 notes_args=(--generate-notes)
 if [[ -n "$NOTES_FILE" ]]; then
@@ -133,13 +153,12 @@ if [[ -n "$NOTES_FILE" ]]; then
     notes_args=(--notes-file "$NOTES_FILE")
 fi
 
-# --- Create or update the release ---
+next_section "gh release $TAG"
 
 if gh release view "$TAG" >/dev/null 2>&1; then
-    log "Release $TAG already exists; uploading artifacts (overwriting same names)..."
+    echo "Release $TAG already exists; uploading artifacts (overwriting same names)..."
     gh release upload "$TAG" "$DMG" "$ZIP" "$SUMS" --clobber
 else
-    log "Creating release $TAG"
     # Build the arg list incrementally. macOS ships bash 3.2, where expanding an
     # empty array under `set -u` ("${arr[@]}") fails, so --draft is appended
     # conditionally rather than via a possibly-empty array.
@@ -190,13 +209,15 @@ update_tap() {
 if $DRAFT; then
     echo "Draft release: skipping Homebrew tap bump. After publishing, re-run with --publish to update the tap."
 else
-    log "Updating Homebrew tap cask..."
+    next_section "update homebrew tap"
     update_tap
 fi
 
 url="$(gh release view "$TAG" --json url -q .url 2>/dev/null || true)"
-echo ""
-log "Done. ${url:-Release $TAG}"
+print_build_result "$OUTPUT_DIR" "$DMG"
+if [[ -n "$url" ]]; then
+    echo "Release URL: $url"
+fi
 if $DRAFT; then
     echo "This is a DRAFT. Review the notes on GitHub and click Publish,"
     echo "or re-run with --publish to release immediately."
